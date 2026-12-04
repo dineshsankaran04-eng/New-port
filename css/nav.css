@@ -1,0 +1,120 @@
+/* top bar: logo on the left, section links on the right; a full-screen menu on phones */
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px max(4vw, 16px);
+  background: linear-gradient(rgba(26, 23, 23, 0.85), rgba(26, 23, 23, 0));
+}
+.links {
+  display: flex;
+  gap: clamp(14px, 2.6vw, 36px);
+}
+.links a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 2px 14px;
+  color: rgba(233, 228, 220, 0.78);
+  text-decoration: none;
+  font: 500 15px/1 var(--body);
+  transition: color 0.25s;
+}
+.links a i {
+  font-style: normal;
+  color: var(--crim);
+  font-size: 13px;
+  letter-spacing: 1px;
+  transition: text-shadow 0.3s;
+}
+.links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  height: 7px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 7' preserveAspectRatio='none'%3E%3Cpath d='M1 4Q8 0 15 4T30 4T45 4T59 4' fill='none' stroke='%23D9143A' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    center/100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s ease;
+}
+.links a:hover,
+.links a.on {
+  color: var(--cream);
+}
+.links a:hover::after,
+.links a.on::after {
+  clip-path: inset(0 0 0 0);
+}
+.links a.on i {
+  text-shadow: 0 0 10px var(--crim);
+}
+.links a:focus-visible,
+.logo:focus-visible,
+.menu-btn:focus-visible {
+  outline: 2px dashed var(--crim);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.menu-btn {
+  display: none;
+  background: none;
+  border: 0;
+  color: var(--cream);
+  font: 700 22px/1 var(--hand);
+  padding: 10px 4px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.mnav {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--ink);
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.mnav[hidden] {
+  display: none;
+}
+.mnav a {
+  text-decoration: none;
+  color: var(--cream);
+  font: 800 clamp(34px, 10vw, 48px)/1.25 var(--head);
+  font-stretch: 110%;
+}
+.mnav a i {
+  font-style: normal;
+  color: var(--crim);
+  font-size: 0.45em;
+  vertical-align: middle;
+  margin-right: 0.4em;
+}
+.mnav button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: 0;
+  color: var(--cream);
+  font: 700 22px var(--hand);
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .links {
+    display: none;
+  }
+  .menu-btn {
+    display: block;
+  }
+}

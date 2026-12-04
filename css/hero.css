@@ -1,0 +1,344 @@
+/* the stage: one sticky screen that plays the walk from the fort path into the works room */
+.track {
+  position: relative;
+  height: 100svh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ink);
+}
+.room {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* the fort path, drawn on a canvas */
+#cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* hey, I'm / DINESH / role, anchored just above the scroll cue */
+.hcol2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: calc(clamp(12px, 2.6svh, 26px) + 28px + clamp(10px, 2.2svh, 24px));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.hcol2::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(1100px, 120vw);
+  height: 150%;
+  transform: translate(-50%, -46%);
+  background: radial-gradient(closest-side, rgba(22, 19, 20, 0.92), rgba(22, 19, 20, 0));
+  z-index: -1;
+}
+.hey {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0 0 0.3em;
+  font: 400 clamp(20px, 2.2vw, 32px)/1 var(--hand);
+  color: var(--cream);
+  transform: rotate(-3deg);
+}
+.hey svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+.name {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  font: 900 clamp(52px, min(8.6vw, 15svh), 150px)/0.9 var(--head);
+  font-stretch: 118%;
+  letter-spacing: -0.01em;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.lw {
+  position: relative;
+  display: inline-block;
+}
+.lw:has(.on) {
+  z-index: 4;
+}
+.l {
+  all: unset;
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+  color: var(--cream);
+  padding: 0 0.01em;
+  -webkit-text-stroke: 0.01em var(--cream);
+  text-shadow: 0 0.02em 0 rgba(0, 0, 0, 0.45);
+  -webkit-tap-highlight-color: transparent;
+}
+.l:focus-visible {
+  outline: 2px dashed var(--crim);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+/* without WebGL the letters simply pop on hover */
+.name:not(.d3) .l {
+  transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.name:not(.d3) .l.on {
+  transform: translateY(-0.07em) scale(1.1) rotate(var(--r));
+}
+@media (max-aspect-ratio: 9/10) {
+  .hcol2 {
+    bottom: calc(clamp(12px, 2.6svh, 26px) + 28px + 7svh);
+  }
+  .name {
+    font-size: 16vw;
+  }
+}
+
+/* under the name: the role on a little temple-style plaque, then where I'm from, set between two gold rules */
+.hcol2 .role {
+  --rs: clamp(12px, min(1.2vw, 2.1svh), 19px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: clamp(8px, 1.4vh, 14px) 0 0;
+  pointer-events: none;
+  font-size: var(--rs);
+}
+.hcol2 .plaque {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.62em 1.7em 0.6em;
+  border-radius: 0.75em;
+  background: linear-gradient(180deg, #5c1321, #3b0a15);
+  border: 1.5px solid rgba(242, 184, 75, 0.85);
+  box-shadow:
+    inset 0 0 0 3px #3b0a15,
+    inset 0 0 0 4px rgba(242, 184, 75, 0.32),
+    0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.hcol2 .plaque::before,
+.hcol2 .plaque::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 2.3em;
+  height: 1.36em;
+  margin-top: -0.68em;
+  background: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2044%2026%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F2B84B%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M1%2013h9%22/%3E%3Cpath%20d%3D%22M10%2013c3-4%206-5%209-5M10%2013c3%204%206%205%209%205%22%20stroke-opacity%3D%22.8%22/%3E%3C/g%3E%3Cpath%20d%3D%22M27%202l11%2011-11%2011-11-11z%22%20fill%3D%22%234a0f1b%22%20stroke%3D%22%23F2B84B%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M27%208.5l4.5%204.5-4.5%204.5-4.5-4.5z%22%20fill%3D%22%23D9143A%22%20stroke%3D%22%23F6D9A6%22%20stroke-width%3D%22.9%22/%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2213%22%20r%3D%221.3%22%20fill%3D%22%23F6D9A6%22/%3E%3C/svg%3E')
+    center/contain no-repeat;
+}
+.hcol2 .plaque::before {
+  left: -1.55em;
+}
+.hcol2 .plaque::after {
+  right: -1.55em;
+  transform: scaleX(-1);
+}
+.hcol2 .plaque .ttl {
+  font: 700 1em/1 var(--head);
+  font-stretch: 118%;
+  letter-spacing: 0.34em;
+  margin-right: -0.34em;
+  text-transform: uppercase;
+  color: var(--cream);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.hcol2 .locrow {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin-top: 0.62em;
+}
+.hcol2 .locrow .ln {
+  display: block;
+  width: clamp(36px, 6.5vw, 110px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(242, 184, 75, 0), rgba(242, 184, 75, 0.8));
+}
+.hcol2 .locrow .ln.r {
+  transform: scaleX(-1);
+}
+.hcol2 .locrow .loc {
+  font: 400 1.18em/1 var(--hand);
+  color: var(--gold);
+  transform: rotate(-2deg);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.hcol2 .dots {
+  display: flex;
+  gap: 0.32em;
+  margin-top: 0.45em;
+}
+.hcol2 .dots i {
+  display: block;
+  width: 0.26em;
+  height: 0.26em;
+  border-radius: 50%;
+  background: var(--crim);
+}
+.hcol2 .dots i:nth-child(2) {
+  background: var(--gold);
+}
+@media (max-width: 600px) {
+  .hcol2 .role {
+    --rs: 12px;
+  }
+  .hcol2 .plaque {
+    padding: 0.6em 1.35em 0.58em;
+  }
+  .hcol2 .plaque .ttl {
+    letter-spacing: 0.26em;
+    margin-right: -0.26em;
+  }
+}
+@media (max-height: 620px) and (min-aspect-ratio: 1/1) {
+  .hcol2 .role {
+    margin-top: 6px;
+  }
+}
+
+/* the scroll cue: one small down arrow at the bottom centre that softly glows on and off, like a lamp */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(12px, 2.6svh, 26px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  transform: translateX(-50%);
+}
+.hint svg {
+  width: 22px;
+  height: 22px;
+  animation: hintBlink 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 0 rgba(242, 184, 75, 0));
+}
+@keyframes hintBlink {
+  0%,
+  100% {
+    opacity: 0.28;
+    filter: drop-shadow(0 0 0 rgba(242, 184, 75, 0));
+  }
+  45%,
+  55% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(242, 184, 75, 0.75));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hint svg {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* the river: tonal wave layers in both bottom corners that flow into a dark pool at the centre */
+.corner {
+  position: absolute;
+  bottom: 0;
+  width: 58vw;
+  height: min(540px, 28vw);
+  z-index: 2;
+  pointer-events: none;
+}
+.corner.l {
+  left: 0;
+}
+.corner.r {
+  right: 0;
+  transform: scaleX(-1);
+}
+.wl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: -100%;
+  will-change: transform;
+  transform-origin: 50% 100%;
+  -webkit-mask-image:
+    linear-gradient(to right, #000 76%, transparent 100%), linear-gradient(to top, #000 40%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, #000 76%, transparent 100%), linear-gradient(to top, #000 40%, transparent 96%);
+  mask-composite: intersect;
+}
+.wl svg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  overflow: visible;
+  animation: sea var(--sd) ease-in-out infinite alternate;
+  filter: url(#rough);
+}
+@keyframes sea {
+  to {
+    transform: translate(var(--sx), var(--sy));
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  .corner {
+    width: 78vw;
+    height: 44vw;
+  }
+}
+/* where the two rivers meet: a soft pool of dark at the bottom centre that both sides flow into */
+.riverdark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(560px, 34vw);
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 34% 78% at 50% 100%,
+    rgba(16, 13, 14, 0.96) 0%,
+    rgba(16, 13, 14, 0.82) 38%,
+    rgba(16, 13, 14, 0.35) 70%,
+    rgba(16, 13, 14, 0) 100%
+  );
+}
+@media (max-aspect-ratio: 9/10) {
+  .riverdark {
+    height: 52vw;
+    background: radial-gradient(
+      ellipse 40% 80% at 50% 100%,
+      rgba(16, 13, 14, 0.95),
+      rgba(16, 13, 14, 0.6) 45%,
+      rgba(16, 13, 14, 0) 100%
+    );
+  }
+}

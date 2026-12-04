@@ -1,0 +1,12 @@
+/* DINESH in 3D: one WebGL canvas laid over the name; the flat glyph fades out as its letter grows */
+.d3cv {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+}
+.name.d3 .l {
+  transition: none;
+}
+.name.d3 .l.on {
+  text-shadow: none;
+}

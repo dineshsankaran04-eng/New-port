@@ -1,0 +1,211 @@
+/* the logo: a hand-inked "DK" resting on a short, closed tear in the screen.
+   Hover (or focus, or .open from a tap): DK drops behind the slit, the tear rips open and Dinesh peeks out.
+   Click (.talk, then .bye): a small speech tag springs out of his mouth and is swallowed back. */
+.logo.peek {
+  --lh: clamp(28px, 2.9vw, 38px);
+  position: relative;
+  display: block;
+  color: var(--cream);
+  text-decoration: none;
+  padding: 0;
+  margin: 0 0 0 calc(-1 * max(4vw, 16px));
+  height: var(--lh);
+  aspect-ratio: 779/216;
+  border-radius: 0;
+  overflow: visible;
+}
+.logo.peek img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  clip-path: polygon(0% 44%, 49% 46.5%, 56% 49%, 49% 51%, 0% 57%);
+  transition: clip-path 0.62s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.logo.peek .slit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 1;
+  transition: opacity 0.16s linear 0.46s;
+}
+.logo.peek .slit path {
+  fill: var(--crim);
+  stroke: var(--cream);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.logo.peek .dkw {
+  position: absolute;
+  left: calc(var(--lh) * 0.34);
+  bottom: 54%;
+  height: calc(var(--lh) * 1.1);
+  width: calc(var(--lh) * 1.9);
+  overflow: hidden;
+  pointer-events: none;
+}
+.logo.peek .dk {
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  height: calc(var(--lh) * 0.78);
+  width: auto;
+  overflow: visible;
+  filter: url(#inkEdge);
+  transform: translateY(0);
+  transition: transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.logo.peek .dk path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.logo.peek .dk .dks {
+  stroke-width: 4.4;
+}
+.logo.peek .dk .dkc {
+  stroke-width: 2.9;
+}
+.logo.peek .dk .ink path {
+  stroke: var(--cream);
+}
+.logo.peek .dk .off path {
+  stroke: var(--crim);
+  opacity: 0.9;
+}
+.logo.peek .dk circle {
+  fill: var(--gold);
+}
+/* open: DK drops behind the slit while the tear rips open */
+.logo.peek:is(:hover, :focus-visible, .open) img {
+  clip-path: polygon(0% 0%, 95% 0%, 100% 0%, 100% 100%, 0% 100%);
+  transition: clip-path 0.62s cubic-bezier(0.6, 0, 0.2, 1) 0.05s;
+}
+.logo.peek:is(:hover, :focus-visible, .open) .slit {
+  opacity: 0;
+  transition: opacity 0.2s linear 0.1s;
+}
+.logo.peek:is(:hover, :focus-visible, .open) .dk {
+  transform: translateY(110%);
+  transition: transform 0.2s cubic-bezier(0.5, 0, 0.9, 0.4);
+}
+/* the speech bubble: a small ink tag that springs out of Dinesh's mouth along a curve and settles beside the tear.
+   Everything is sized from the logo height, so it scales with the logo on every screen */
+.logo.peek .bubble {
+  --u: var(--lh);
+  position: absolute;
+  left: calc(100% + var(--u) * 0.3);
+  top: 50%;
+  z-index: 2;
+  display: block;
+  width: max-content;
+  max-width: calc(100vw - var(--u) * 3.6 - 64px);
+  padding: calc(var(--u) * 0.2) calc(var(--u) * 0.34) calc(var(--u) * 0.21) calc(var(--u) * 0.3);
+  background: #211c1c;
+  color: var(--cream);
+  border: 1.5px solid var(--cream);
+  border-radius: calc(var(--u) * 0.24) calc(var(--u) * 0.32) calc(var(--u) * 0.26) calc(var(--u) * 0.2);
+  box-shadow:
+    2.5px 2.5px 0 var(--crim),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+  text-align: left;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.logo.peek .bubble::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--u) * -0.17);
+  top: 50%;
+  width: calc(var(--u) * 0.26);
+  height: calc(var(--u) * 0.26);
+  margin-top: calc(var(--u) * -0.13);
+  background: #211c1c;
+  border-left: 1.5px solid var(--cream);
+  border-bottom: 1.5px solid var(--cream);
+  transform: rotate(45deg) skew(8deg, 8deg);
+  border-radius: 0 0 0 2px;
+}
+.logo.peek .bubble b {
+  display: block;
+  font: 700 calc(var(--u) * 0.38)/1.1 var(--head);
+  font-stretch: 112%;
+  letter-spacing: 0.01em;
+}
+.logo.peek.talk .bubble {
+  visibility: visible;
+  animation: bubIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+.logo.peek.bye .bubble {
+  visibility: visible;
+  animation: bubOut 0.38s cubic-bezier(0.6, 0, 0.8, 0.35) both;
+}
+/* out of the mouth, up over the tear's tip, and down into place with a soft overshoot */
+@keyframes bubIn {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--u) * -2.1), calc(-50% + var(--u) * 0.15)) scale(0.08) rotate(-14deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--u) * -0.7), calc(-50% - var(--u) * 0.55)) scale(0.62) rotate(-7deg);
+  }
+  72% {
+    transform: translate(calc(var(--u) * 0.12), calc(-50% + var(--u) * 0.06)) scale(1.04) rotate(1.5deg);
+  }
+  88% {
+    transform: translate(calc(var(--u) * -0.03), calc(-50% - var(--u) * 0.02)) scale(0.99) rotate(-0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+/* and back the same way, swallowed into the tear */
+@keyframes bubOut {
+  0% {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  45% {
+    transform: translate(calc(var(--u) * -0.55), calc(-50% - var(--u) * 0.4)) scale(0.6) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--u) * -2.1), calc(-50% + var(--u) * 0.15)) scale(0.06) rotate(-14deg);
+  }
+}
+/* phones: one short line, a touch smaller */
+@media (max-width: 640px) {
+  .logo.peek .bubble {
+    --u: 28px;
+    padding: 5px 9px 5px 8px;
+    border-radius: 7px 9px 8px 6px;
+  }
+  .logo.peek .bubble b {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo.peek * {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}
+@media (max-width: 640px) {
+  .logo.peek {
+    --lh: 28px;
+  }
+}

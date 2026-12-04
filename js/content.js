@@ -1,0 +1,286 @@
+/* placeholder projects: their data, card faces, banner mock-ups and the hand of cards */
+$('#kpPath').setAttribute(
+  'd',
+  rd(29, 29, 17) + rd(0, 0, 9, 0.25) + rd(58, 0, 9, 0.25) + rd(0, 58, 9, 0.25) + rd(58, 58, 9, 0.25),
+);
+const P = [
+  {
+    t: 'Tally Trail',
+    c: 'indie app',
+    n: 'One',
+    k: 'split',
+    one: 'Split trip expenses without the awkward maths at the end.',
+    role: 'Designer and builder',
+    time: '10 weeks',
+    team: 'Solo',
+    imp: '4.7★',
+    il: 'beta rating',
+    tools: ['Figma', 'Flutter', 'Supabase'],
+    b: {
+      p: 'Friends settled trip money in long chat threads, and nobody trusted the totals by the end.',
+      a: 'Tested three ways of adding a shared bill on paper with six friends before writing any code.',
+      s: 'One-tap split, live balances and a single settle-up screen that works offline.',
+      d: 'I hid the per-person maths behind one balance number. People wanted the answer, not the working.',
+    },
+  },
+  {
+    t: 'Gridline',
+    c: 'at work',
+    n: 'Two',
+    k: 'grid',
+    one: 'A visual builder for setting up enterprise data grids without writing config.',
+    role: 'Lead UX designer',
+    time: '6 months',
+    team: '2 designers, 6 developers',
+    imp: '−38%',
+    il: 'setup time',
+    tools: ['Figma', 'ProtoPie', 'Storybook'],
+    b: {
+      p: 'Developers spent days reading docs to set up features like filtering and grouping, then still got them wrong.',
+      a: 'Watched 9 developers configure a grid, mapped every place they reached for the docs, and prototyped a live-preview panel.',
+      s: 'A side panel of plain-language toggles with the grid updating live beside it, and code you can copy.',
+      d: 'Every toggle shows its effect on real sample data instead of a description. It cut most of the doc lookups.',
+    },
+  },
+  {
+    t: 'Kolam Studio',
+    c: 'side project',
+    n: 'Three',
+    k: 'kolam',
+    one: 'Draw, generate and export kolam patterns from a simple dot grid.',
+    role: 'Designer and developer',
+    time: '4 weekends',
+    team: 'Solo',
+    imp: '12k',
+    il: 'patterns made',
+    tools: ['Figma', 'Svelte', 'Canvas API'],
+    b: {
+      p: 'Kolam is drawn on a dot grid, but every digital tool I tried treated it like free drawing.',
+      a: 'Turned the rules of the dot grid into constraints, so any line you draw snaps into a valid loop.',
+      s: 'A grid editor, a generator with three sliders, and SVG export for print and textiles.',
+      d: 'I kept just three controls. More options made the patterns look less like kolam, not more.',
+    },
+  },
+  {
+    t: 'Pulse Desk',
+    c: 'at work',
+    n: 'Four',
+    k: 'pulse',
+    one: 'A support inbox that sorts tickets by urgency instead of arrival time.',
+    role: 'UX designer',
+    time: '3 months',
+    team: 'PM, 4 developers',
+    imp: '2×',
+    il: 'faster first reply',
+    tools: ['Figma', 'Maze', 'Jira'],
+    b: {
+      p: 'Urgent tickets sat behind easy ones because the queue only knew when each ticket arrived.',
+      a: 'Ran card sorts with 14 support agents to agree what urgent means, then tested three queue layouts in Maze.',
+      s: 'An urgency score on every ticket, a split queue view and one-key triage shortcuts.',
+      d: 'Agents can always see why a ticket was scored high. Trust in the sorting came from that one line.',
+    },
+  },
+  {
+    t: 'FrameFlow',
+    c: 'indie app',
+    n: 'Five',
+    k: 'film',
+    one: 'A cinema journal for people who rewatch films and want to remember why.',
+    role: 'Designer and builder',
+    time: '8 weeks',
+    team: 'Solo',
+    imp: '1.2k',
+    il: 'early users',
+    tools: ['Figma', 'React Native', 'TMDB API'],
+    b: {
+      p: 'Watchlist apps track what you watched, but not what a film meant to you the third time around.',
+      a: 'Kept a paper film diary for a month and designed the app around what I actually wrote down.',
+      s: 'A timeline per film with a note for every watch, mood tags and a yearly rewatch recap.',
+      d: 'There are no star ratings. A short line per watch says more, and people kept writing them.',
+    },
+  },
+];
+const IX = ['•', '••', '∴', '::', '⁘'];
+const DD = [
+  `<ellipse cx="24" cy="46" rx="13" ry="4.5"/><path d="M11 46v-6M37 46v-6"/><ellipse cx="24" cy="40" rx="13" ry="4.5"/><path d="M11 40v-6M37 40v-6"/><ellipse cx="24" cy="34" rx="13" ry="4.5"/><path class="acc" d="M34 20q10-14 18 0" stroke-dasharray="2 4"/><circle class="acc" cx="52" cy="22" r="3"/><path d="M14 18l4-6l4 6"/>`,
+  `<rect x="6" y="8" width="36" height="36" rx="3"/><path d="M6 20h36M6 32h36M18 8v36M30 8v36"/><path class="acc" d="M34 54l18-18l5 5l-18 18h-5z"/><path class="acc" d="M48 40l5 5"/>`,
+  rd(20, 20, 10) + rd(40, 20, 10) + rd(20, 40, 10) + rd(40, 40, 10) + rd(30, 30, 27, 0.24),
+  `<path d="M8 12h42a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H26l-11 9v-9H8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path class="acc" d="M9 28h9l4-8l6 16l5-11l3 3h12"/>`,
+  `<circle cx="28" cy="28" r="21"/><circle cx="28" cy="28" r="4"/><circle cx="28" cy="15" r="5"/><circle cx="28" cy="41" r="5"/><circle cx="15" cy="28" r="5"/><circle cx="41" cy="28" r="5"/><path class="acc" d="M28 49h28"/>`,
+];
+DD[2] = `<path d="${DD[2]}"/><g class="acc"><circle cx="20" cy="20" r="1.2"/><circle cx="40" cy="20" r="1.2"/><circle cx="20" cy="40" r="1.2"/><circle cx="40" cy="40" r="1.2"/></g>`;
+const esc = (t) =>
+  String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const face = (i) =>
+  `<div class="cf"><span class="ix">${IX[i]}</span><svg class="dd" viewBox="0 0 60 60" aria-hidden="true">${DD[i]}</svg><span class="ct">${esc(P[i].t)}</span><span class="cc">${esc(P[i].c)}</span><span class="ix b">${IX[i]}</span></div>`;
+function mock(i) {
+  const S = '#F3EBDD',
+    L = '#d9cdb9',
+    I = '#2a2223',
+    R = C.crim,
+    G = C.gold;
+  const bar = (x, y, w, c = L, h = 6) =>
+    `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${h}" rx="${h / 2}" fill="${c}"/>`;
+  const win = (x, y, w, h) =>
+    `<rect x="${x + 8}" y="${y + 10}" width="${w}" height="${h}" rx="10" fill="#000" opacity=".35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${S}"/><path d="M${x},${y + 22}h${w}" stroke="${L}"/><circle cx="${x + 13}" cy="${y + 11}" r="3.6" fill="${R}"/><circle cx="${x + 25}" cy="${y + 11}" r="3.6" fill="${G}"/><circle cx="${x + 37}" cy="${y + 11}" r="3.6" fill="${L}"/>`;
+  const ph = (x, y, w, h, rot, inner) =>
+    `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x + 8}" y="${y + 10}" width="${w}" height="${h}" rx="18" fill="#000" opacity=".35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#141011"/><rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" rx="13" fill="${S}"/><rect x="${x + w / 2 - 14}" y="${y + 10}" width="28" height="5" rx="2.5" fill="#141011"/>${inner(x + 6, y + 6, w - 12)}</g>`;
+  let s = `<rect width="800" height="220" fill="${['#3a0f18', '#2a0d14', '#33101a', '#2d0c16', '#3b1019'][i]}"/><rect width="800" height="220" fill="url(#kp)"/><circle cx="${[600, 190, 610, 620, 210][i]}" cy="30" r="160" fill="${R}" opacity=".16"/><circle cx="${[600, 190, 610, 620, 210][i]}" cy="30" r="190" fill="none" stroke="${C.cream}" stroke-opacity=".18" stroke-width="2" stroke-dasharray="0 9" stroke-linecap="round"/>`;
+  if (i === 0) {
+    s += ph(290, 26, 124, 250, -7, (x, y, w) => {
+      let r =
+        `<rect x="${x}" y="${y + 18}" width="${w}" height="34" fill="${R}"/>` +
+        bar(x + 10, y + 28, 60, '#f6d9a6') +
+        bar(x + 10, y + 38, 36, '#f2a0b0', 4);
+      for (let k = 0; k < 5; k++) {
+        const yy = y + 64 + k * 30;
+        r +=
+          `<circle cx="${x + 16}" cy="${yy + 6}" r="8" fill="${[R, G, C.wine, '#c9a47a', R][k]}"/>` +
+          bar(x + 30, yy, 44, I, 5) +
+          bar(x + 30, yy + 9, 30) +
+          `<rect x="${x + w - 36}" y="${yy}" width="26" height="12" rx="6" fill="${k % 2 ? C.wine : R}"/>`;
+      }
+      return r;
+    });
+    s += ph(
+      436,
+      14,
+      124,
+      250,
+      6,
+      (x, y, w) =>
+        bar(x + 12, y + 28, 50, I, 6) +
+        `<text x="${x + 12}" y="${y + 76}" font-family="Archivo,sans-serif" font-weight="800" font-size="30" fill="${I}">₹2,480</text>` +
+        bar(x + 12, y + 86, 64) +
+        `<circle cx="${x + w / 2}" cy="${y + 140}" r="30" fill="none" stroke="${L}" stroke-width="9"/><circle cx="${x + w / 2}" cy="${y + 140}" r="30" fill="none" stroke="${R}" stroke-width="9" stroke-dasharray="120 200" transform="rotate(-90 ${x + w / 2} ${y + 140})"/><rect x="${x + 12}" y="${y + 190}" width="${w - 24}" height="26" rx="13" fill="${R}"/>` +
+        bar(x + w / 2 - 24, y + 200, 48, '#f6d9a6', 5),
+    );
+  }
+  if (i === 1) {
+    s += win(170, 24, 470, 236) + `<rect x="170" y="46" width="94" height="214" fill="#ebe1d1"/>`;
+    for (let k = 0; k < 6; k++) {
+      const y = 62 + k * 26;
+      s +=
+        bar(182, y + 3, 40, I, 5) +
+        `<rect x="232" y="${y}" width="22" height="12" rx="6" fill="${k % 3 ? R : L}"/><circle cx="${k % 3 ? 248 : 238}" cy="${y + 6}" r="4.5" fill="#fff"/>`;
+    }
+    s += `<rect x="276" y="58" width="350" height="22" fill="#e4d6c0"/>`;
+    for (let c = 0; c < 5; c++) s += bar(286 + c * 70, 66, 40, I, 5);
+    for (let r = 0; r < 7; r++) {
+      const y = 88 + r * 22;
+      s += `<path d="M276,${y + 18}h350" stroke="${L}"/>`;
+      for (let c = 0; c < 5; c++)
+        s += bar(286 + c * 70, y + 5, 24 + ((r * 7 + c * 13) % 28), c === 2 ? R : '#bdb09c', 5);
+    }
+    s +=
+      `<rect x="414" y="56" width="70" height="200" fill="${R}" fill-opacity=".08" stroke="${R}" stroke-width="2"/><rect x="${506 + 6}" y="${100 + 8}" width="128" height="86" rx="8" fill="#000" opacity=".3"/><rect x="506" y="100" width="128" height="86" rx="8" fill="#fff"/>` +
+      bar(518, 114, 70, I, 5) +
+      bar(518, 128, 96) +
+      bar(518, 140, 80) +
+      `<rect x="518" y="158" width="60" height="18" rx="9" fill="${R}"/>`;
+  }
+  if (i === 2) {
+    s += win(176, 22, 458, 238) + `<rect x="188" y="52" width="290" height="196" rx="6" fill="#1f1819"/>`;
+    let k = '';
+    for (let r = 0; r < 5; r++)
+      for (let c = 0; c < 5; c++) {
+        const n = Math.abs(r - 2) + Math.abs(c - 2);
+        if (n <= 2) {
+          const x = 333 + (c - 2) * 30,
+            y = 150 + (r - 2) * 30;
+          k += `<path d="${rd(x, y, 15)}"/><circle cx="${x}" cy="${y}" r="2" fill="${C.cream}" stroke="none"/>`;
+        }
+      }
+    s += `<g fill="none" stroke="${C.cream}" stroke-width="1.8">${k}<path d="${rd(333, 150, 96, 0.24)}" stroke="${R}"/></g>`;
+    for (let q = 0; q < 3; q++) {
+      const y = 70 + q * 44;
+      s +=
+        bar(494, y, 70, I, 5) +
+        `<path d="M494,${y + 20}h124" stroke="${L}" stroke-width="4" stroke-linecap="round"/><path d="M494,${y + 20}h${40 + q * 28}" stroke="${R}" stroke-width="4" stroke-linecap="round"/><circle cx="${534 + q * 28}" cy="${y + 20}" r="7" fill="#fff" stroke="${R}" stroke-width="2.5"/>`;
+    }
+    s +=
+      [R, G, C.wine, C.cream]
+        .map((c, q) => `<circle cx="${502 + q * 22}" cy="210" r="8" fill="${c}" stroke="${L}"/>`)
+        .join('') + `<rect x="494" y="228" width="124" height="22" rx="11" fill="${R}"/>`;
+  }
+  if (i === 3) {
+    s += win(160, 24, 480, 236);
+    for (let q = 0; q < 3; q++)
+      s +=
+        `<rect x="${176 + q * 100}" y="58" width="88" height="46" rx="8" fill="#fff"/>` +
+        bar(186 + q * 100, 68, 40, '#bdb09c', 5) +
+        `<text x="${186 + q * 100}" y="96" font-family="Archivo,sans-serif" font-weight="800" font-size="20" fill="${q === 0 ? R : I}">${['14', '2m', '96%'][q]}</text>`;
+    s += `<rect x="176" y="116" width="288" height="128" rx="8" fill="#fff"/>`;
+    for (let g = 0; g < 4; g++) s += `<path d="M190,${136 + g * 26}h260" stroke="#eee3d2"/>`;
+    const pts = [
+      [190, 220],
+      [222, 206],
+      [254, 212],
+      [286, 180],
+      [318, 188],
+      [350, 150],
+      [382, 160],
+      [414, 132],
+      [450, 140],
+    ];
+    s += `<path d="M${pts.map((p) => p.join(',')).join('L')}L450,236L190,236Z" fill="${R}" opacity=".12"/><path d="M${pts.map((p) => p.join(',')).join('L')}" fill="none" stroke="${R}" stroke-width="3" stroke-linejoin="round"/>`;
+    for (let q = 0; q < 5; q++) {
+      const y = 58 + q * 38;
+      s +=
+        `<rect x="478" y="${y}" width="148" height="30" rx="6" fill="#fff"/>` +
+        bar(488, y + 8, 70, I, 5) +
+        bar(488, y + 18, 50) +
+        `<rect x="${588}" y="${y + 9}" width="30" height="12" rx="6" fill="${[R, G, L, R, L][q]}"/>`;
+    }
+  }
+  if (i === 4) {
+    s += ph(262, 20, 124, 250, -6, (x, y, w) => {
+      let r = bar(x + 10, y + 26, 50, I, 6);
+      for (let q = 0; q < 6; q++) {
+        const px = x + 10 + (q % 2) * (w / 2 - 4),
+          py = y + 42 + Math.floor(q / 2) * 62;
+        r += `<rect x="${px}" y="${py}" width="${w / 2 - 14}" height="54" rx="5" fill="${[R, C.wine, G, '#2a2223', R, '#8f5b1c'][q]}"/><circle cx="${px + (w / 2 - 14) / 2}" cy="${py + 22}" r="8" fill="none" stroke="${C.cream}" stroke-opacity=".7" stroke-width="2"/>`;
+      }
+      return r;
+    });
+    s += ph(
+      410,
+      30,
+      124,
+      250,
+      5,
+      (x, y, w) =>
+        `<rect x="${x}" y="${y + 18}" width="${w}" height="92" fill="${C.wine}"/><circle cx="${x + w / 2}" cy="${y + 64}" r="22" fill="none" stroke="${C.cream}" stroke-width="2.5"/><circle cx="${x + w / 2}" cy="${y + 64}" r="5" fill="${C.cream}"/>` +
+        bar(x + 10, y + 122, 70, I, 6) +
+        [0, 1, 2, 3, 4]
+          .map((q) => `<path d="${spark(x + 16 + q * 16, y + 142, 6)}" fill="${q < 4 ? G : L}"/>`)
+          .join('') +
+        bar(x + 10, y + 158, w - 20) +
+        bar(x + 10, y + 170, w - 40) +
+        `<rect x="${x + 10}" y="${y + 190}" width="${w - 20}" height="26" rx="13" fill="${R}"/>`,
+    );
+  }
+  return s;
+}
+function frontHTML(i) {
+  const p = P[i];
+  return `<div class="ban"><svg class="mk" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${mock(i)}</svg><svg class="ban-dd" viewBox="0 0 60 60" aria-hidden="true">${DD[i]}</svg></div>
+ <div class="info"><span class="bnum" aria-hidden="true">${p.n}</span>
+  <div class="tb"><p class="crumb">Works / <b>${esc(p.c)}</b></p><h3>${esc(p.t)}</h3><p class="one">${esc(p.one)}</p></div>
+  <dl class="stats"><div><dt>Role</dt><dd>${esc(p.role)}</dd></div><div><dt>Timeline</dt><dd>${esc(p.time)}</dd></div><div><dt>Team</dt><dd>${esc(p.team)}</dd></div><div class="imp"><dt>Impact</dt><dd>${esc(p.imp)}<small>${esc(p.il)}</small></dd></div></dl>
+  <div class="foot"><div class="tools">${p.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</div><div class="ctas"><button class="cta" data-cs="2-minute read">2-min read</button><button class="cta pri" data-cs="Full case study">Full case study</button></div></div></div>`;
+}
+function backHTML(i) {
+  const p = P[i],
+    b = p.b;
+  return `<div class="cv">${face(i)}</div><div class="bk"><p class="bk-h">Behind ${esc(p.t)}<small>The short story, before the full case study</small></p>
+ <div class="bk-grid"><section><h4>The problem</h4><p>${esc(b.p)}</p></section><section><h4>What I tried</h4><p>${esc(b.a)}</p></section><section><h4>What shipped</h4><p>${esc(b.s)}</p></section><section class="dec"><h4>A decision I'd defend</h4><p>${esc(b.d)}</p></section></div>
+ <div class="bk-foot"><svg viewBox="0 0 60 60" aria-hidden="true">${DD[i]}</svg><div class="ctas"><button class="cta" data-cs="2-minute read">2-min read</button><button class="cta pri" data-cs="Full case study">Full case study</button></div></div></div>`;
+}
+{
+  const ANG = [-30, -15, 0, 15, 30];
+  $('#hand').innerHTML = P.map(
+    (p, i) =>
+      `<div class="card ${i === 2 ? 'fly' : 'base'}" ${i === 2 ? 'id="fly"' : ''} data-i="${i}" style="--a:${ANG[i]}deg" tabindex="0" role="button" aria-label="Open ${esc(p.t)}">${face(i)}</div>`,
+  ).join('');
+}
