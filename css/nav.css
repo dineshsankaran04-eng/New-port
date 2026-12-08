@@ -118,3 +118,65 @@
     display: block;
   }
 }
+
+/* the veil: a dark sheet with a gold edge that sweeps across when a nav link jumps straight to a section.
+   It sits under the nav, so the logo and links stay put while the page changes behind it. */
+.veil {
+  position: fixed;
+  inset: -2px 0;
+  z-index: 18;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 50% at 50% 50%, rgba(122, 22, 40, 0.38), transparent 70%),
+    linear-gradient(#141011, #1b1415 50%, #141011);
+  will-change: transform;
+  pointer-events: all;
+}
+.veil[hidden] {
+  display: none;
+}
+.veil::before,
+.veil::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #8a5a1c 12%,
+    #f6d9a6 38%,
+    #fff3d6 50%,
+    #f6d9a6 62%,
+    #8a5a1c 88%,
+    transparent
+  );
+  box-shadow:
+    0 0 18px rgba(242, 198, 110, 0.55),
+    0 0 60px rgba(217, 20, 58, 0.35);
+}
+.veil::before {
+  top: 0;
+}
+.veil::after {
+  bottom: 0;
+}
+.veil-lab {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  opacity: 0;
+}
+.veil-lab i {
+  font: italic 500 15px/1 var(--body);
+  color: var(--crim);
+}
+.veil-lab b {
+  font: 800 clamp(34px, 5vw, 64px) / 1 var(--head);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+}

@@ -1,39 +1,41 @@
 /* nav: section links, the phone menu, and the toast for sections that are not built yet */
-const toastEl = $('#toast');
+const toastEl = $("#toast");
 let tt;
 function toast(m) {
   toastEl.textContent = m;
-  toastEl.classList.add('show');
+  toastEl.classList.add("show");
   clearTimeout(tt);
-  tt = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  tt = setTimeout(() => toastEl.classList.remove("show"), 2400);
 }
-const mnav = $('#mnav'),
-  mb = $('#menuBtn');
+const mnav = $("#mnav"),
+  mb = $("#menuBtn");
 const closeMenu = () => {
   mnav.hidden = true;
-  mb.setAttribute('aria-expanded', 'false');
+  mb.setAttribute("aria-expanded", "false");
 };
-mb.addEventListener('click', () => {
+mb.addEventListener("click", () => {
   mnav.hidden = false;
-  mb.setAttribute('aria-expanded', 'true');
-  $('#menuClose').focus();
+  mb.setAttribute("aria-expanded", "true");
+  $("#menuClose").focus();
 });
-$('#menuClose').addEventListener('click', closeMenu);
-addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !mnav.hidden) closeMenu();
+$("#menuClose").addEventListener("click", closeMenu);
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !mnav.hidden) closeMenu();
 });
-$$('[data-go]').forEach((a) =>
-  a.addEventListener('click', (e) => {
+$$("[data-go]").forEach((a) =>
+  a.addEventListener("click", (e) => {
     e.preventDefault();
     closeMenu();
-    goTo(a.dataset.go === 'works' ? 1 : 0);
+    Works.navTo({ top: 0, works: 3, decisions: 4 }[a.dataset.go]);
   }),
 );
 
-$$('[data-soon]').forEach((a) =>
-  a.addEventListener('click', (e) => {
+$$("[data-soon]").forEach((a) =>
+  a.addEventListener("click", (e) => {
     e.preventDefault();
     closeMenu();
-    toast(`${a.dataset.soon} is still being drawn. It arrives in the next build.`);
+    toast(
+      `${a.dataset.soon} is still being drawn. It arrives in the next build.`,
+    );
   }),
 );
