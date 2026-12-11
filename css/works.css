@@ -1,4 +1,4 @@
-/* WORKS: the deck of five project cards, the featured card above it, and the Decisions chapter that follows.
+/* WORKS: the deck of five project cards, the featured card above it, and the Playground that follows.
    Positions and sizes that depend on the screen are set by js/works.js (--cw, --ch and the top offsets). */
 
 .works {
@@ -27,7 +27,7 @@
   font-weight: 600;
 }
 .wk-head h2,
-.dec-in h2 {
+.pg-stand h2 {
   margin: 0;
   font: 800 clamp(34px, 4vw, 54px) / 1 var(--head);
   font-stretch: 112%;
@@ -198,8 +198,10 @@
 }
 .th-pic {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 28cqw;
+  /* one fixed 3:1 strip for every project, so every banner shows at exactly the same size */
+  flex: none;
+  aspect-ratio: 3 / 1;
+  min-height: 0;
   border-radius: 4cqw;
   overflow: hidden;
   background: #1d1617;
@@ -215,6 +217,20 @@
   height: 100%;
   object-fit: cover;
   object-position: 52% 50%;
+}
+/* banners are never cropped: the picture is fitted whole, and a blurred, dimmed copy of it
+   fills whatever space is left around it, so the strip always looks full on any screen */
+.th-pic .pic-bg {
+  /* the whole picture stretched to the strip, so its sides take the banner's own edge colours */
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: fill;
+  filter: blur(20px) saturate(1.3) brightness(0.6);
+}
+.th-pic .pic-fg {
+  object-fit: cover;
+  object-position: 50% 50%;
 }
 .tag-ph {
   position: absolute;
@@ -288,6 +304,38 @@
   font: 400 max(10px, 3.1cqw) / 1.2 var(--body);
   color: rgba(233, 228, 220, 0.75);
 }
+/* an optional second line under a snapshot label (e.g. "Pages" / "Designed & shipped") */
+.snap small span {
+  display: block;
+  margin-top: 0.2em;
+  font-size: 0.88em;
+  color: rgba(233, 228, 220, 0.5);
+}
+.snap small:has(span) {
+  color: var(--cream);
+  font-weight: 600;
+}
+
+/* a snapshot of features (words, not numbers): icon on top, the feature, then a short line under it */
+.snap.feat li {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto;
+  row-gap: 1.6cqw;
+  align-items: start;
+  align-content: start;
+}
+.snap.feat .si {
+  grid-row: auto;
+  width: 8cqw;
+  height: 8cqw;
+}
+.snap.feat b {
+  font-size: max(12px, 3.7cqw);
+  line-height: 1.15;
+}
+.snap.feat small {
+  font-size: max(10px, 2.9cqw);
+}
 .snap-ph {
   margin: 0;
   font: 400 max(13px, 4.2cqw) / 1.2 var(--hand);
@@ -338,8 +386,8 @@
    the numbers and the way in along the bottom, each with room to breathe */
 .works:not(.is-mob) .th {
   display: grid;
-  grid-template-columns: 1.25fr 1.4fr 1.08fr;
-  grid-template-rows: auto auto 1fr;
+  grid-template-columns: 1.5fr 1.25fr 1.08fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 0;
   padding: 3.2cqw 3.8cqw 3cqw;
 }
@@ -366,17 +414,20 @@
 }
 /* the picture: a thick stripe, not a window */
 .works:not(.is-mob) .th-pic {
-  height: 17cqw;
-  min-height: 0;
-  margin: 2.6cqw 0 0;
+  height: auto;
+  min-height: 12cqw;
+  /* one fixed 3:1 strip for every project: the same size whatever the text below says */
+  aspect-ratio: 3 / 1;
+  width: 100%;
+  margin: 2.2cqw 0 0;
   border-radius: 1.4cqw;
-}
-.works:not(.is-mob) .th-pic img {
-  object-position: 50% 45%;
 }
 /* the bottom row: three quiet columns split by hairlines, all starting on the same line */
 .works:not(.is-mob) .th-idea,
 .works:not(.is-mob) .th-snap,
+.th-cta {
+  margin-top: auto; /* on phones any spare height collects above the button */
+}
 .works:not(.is-mob) .th-cta {
   align-self: center;
   margin-top: 2.6cqw;
@@ -440,6 +491,28 @@
   font-size: max(10.5px, 1.15cqw);
   line-height: 1.35;
   color: rgba(233, 228, 220, 0.6);
+}
+.works:not(.is-mob) .snap.feat {
+  gap: 1.8cqw;
+}
+.works:not(.is-mob) .snap.feat li {
+  grid-template-columns: 1fr;
+  row-gap: 0.8cqw;
+}
+.works:not(.is-mob) .snap.feat li small {
+  grid-column: auto;
+}
+.works:not(.is-mob) .snap.feat .si {
+  width: 3.4cqw;
+  height: 3.4cqw;
+  margin-bottom: 0.3cqw;
+}
+.works:not(.is-mob) .snap.feat b {
+  font-size: max(12.5px, 1.55cqw);
+  line-height: 1.15;
+}
+.works:not(.is-mob) .snap.feat small {
+  font-size: max(10.5px, 1.15cqw);
 }
 .works:not(.is-mob) .snap-ph {
   font-size: max(13px, 1.8cqw);
@@ -524,6 +597,41 @@
 }
 .cta:active {
   transform: scale(0.96);
+}
+
+/* back of the featured card: the project's deck card, upright, on a dimmed blur of its own art */
+.bk.bk-card {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  background: #0d0a0b;
+}
+.bk-bg {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(34px) saturate(1.4) brightness(0.32);
+}
+.bk-art {
+  position: relative;
+  height: 84%;
+  aspect-ratio: 460 / 644;
+  container-type: size;
+  border-radius: 3.2cqh;
+  box-shadow:
+    0 2cqh 6cqh rgba(0, 0, 0, 0.55),
+    0 0 4cqh rgba(242, 184, 75, 0.25);
+}
+.bk-art .cf {
+  --cw: 100cqw;
+  border-radius: 6cqw;
+}
+.works.is-mob .bk-art {
+  height: auto;
+  width: 74%;
 }
 
 /* back: the short story behind the project */
@@ -977,7 +1085,90 @@
   font: 400 calc(var(--cw) * 0.095) / 1 var(--hand);
   color: #f2c66e;
 }
-/* the back of a card */
+/* a card with its own art (the four case studies): the picture fills the card, the gold rim sits right on
+   its edge with a warm glow bleeding inwards, like the printed cards */
+.cf.art {
+  padding: 0;
+  overflow: hidden;
+  background: #140d0f;
+}
+.cf-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+.cf.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 calc(var(--cw) * 0.07) rgba(255, 168, 64, 0.5),
+    inset 0 0 calc(var(--cw) * 0.02) rgba(255, 214, 140, 0.55);
+  pointer-events: none;
+}
+.cf.art .cf-frame {
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: max(1.6px, calc(var(--cw) * 0.018));
+}
+.cf.art .cf-frame::after {
+  display: none;
+}
+
+/* the back of a card: black with a fine gold weave, the same glowing gold rim as the card art,
+   and the kolam mark in a gold ring, so a card reads as one object on both sides and matches the box */
+.cb {
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 46%,
+      rgba(242, 184, 75, 0.2),
+      transparent 58%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      rgba(242, 184, 75, 0.06) 0 1px,
+      transparent 1px 6px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(242, 184, 75, 0.05) 0 1px,
+      transparent 1px 6px
+    ),
+    linear-gradient(160deg, #191213 0%, #0c0909 60%, #060505 100%);
+}
+.cb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 calc(var(--cw) * 0.07) rgba(255, 168, 64, 0.45),
+    inset 0 0 calc(var(--cw) * 0.02) rgba(255, 214, 140, 0.5);
+  pointer-events: none;
+}
+.cb .cf-frame {
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: max(1.6px, calc(var(--cw) * 0.018));
+}
+.cb .cf-frame::after {
+  display: none;
+}
+.cb .cb-ring {
+  background: radial-gradient(circle, rgba(12, 9, 9, 0.9), rgba(12, 9, 9, 0.4));
+  box-shadow:
+    0 0 calc(var(--cw) * 0.12) rgba(242, 184, 75, 0.25),
+    inset 0 0 0 4px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 5px rgba(242, 184, 75, 0.3);
+}
 .cb-ring {
   display: grid;
   place-items: center;
@@ -1341,23 +1532,68 @@
   color: var(--cream);
 }
 
-/* ---------- Decisions, the next chapter ---------- */
-.decisions {
+/* ---------- the Playground: the experiments site, live in a window under the nav ---------- */
+.playground {
   position: absolute;
   inset: 0;
   z-index: 4;
-  display: grid;
-  place-items: center;
-  padding: 0 24px;
-  text-align: center;
+  padding: 78px max(16px, 3vw) max(16px, 2.4vw);
   opacity: 0;
   visibility: hidden;
 }
-.dec-in h2 {
+.pg-frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(242, 198, 110, 0.28);
+  background: #1d1819;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    0 0 0 6px rgba(242, 198, 110, 0.04);
+}
+.pg-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.playground.live .pg-frame iframe {
+  opacity: 1;
+}
+.pg-stand {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+.pg-stand h2 {
   font-size: clamp(44px, 7vw, 96px);
 }
-.dec-in .sub {
-  margin-inline: auto;
+.pg-stand .sub {
+  margin: 0;
+  max-width: 34ch;
+}
+.pg-note {
+  margin: 6px 0 0;
+  font: italic 400 14px/1.4 var(--body);
+  color: rgba(246, 217, 166, 0.5);
+}
+@media (max-width: 640px) {
+  .playground {
+    padding: 64px 10px 10px;
+  }
+  .pg-frame {
+    border-radius: 14px;
+  }
 }
 
 /* ---------- short screens: a smaller heading, and a tighter card when height is scarce ---------- */
@@ -1431,4 +1667,111 @@
 
 .works.is-mob .count {
   display: none;
+}
+
+/* very small phones: drop the snapshot icons so the numbers and labels have room */
+.works.is-mob.short .snap .si {
+  display: none;
+}
+.works.is-mob.short .snap li {
+  grid-template-columns: 1fr;
+}
+
+/* the idea is kept to the same number of lines on every project, so the layout never shifts */
+.th-idea p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.works.short .th-idea p {
+  -webkit-line-clamp: 3;
+}
+.works.is-mob .th-idea p {
+  -webkit-line-clamp: 3;
+}
+
+/* ---------- spacing pass: more room inside the thumbnail, the same structure on every project ---------- */
+/* phones (upright card) */
+.works.is-mob .th {
+  gap: 4.4cqw;
+  padding: 7.5cqw 7cqw 7.5cqw;
+}
+.works.is-mob .th-head h3 {
+  font-size: 10cqw;
+}
+.works.is-mob .th-sub {
+  margin-top: 2cqw;
+  font-size: 4.2cqw;
+  line-height: 1.3;
+}
+.works.is-mob .th h4 {
+  margin-bottom: 2cqw;
+  font-size: max(11px, 3.8cqw);
+}
+.works.is-mob .th-idea p {
+  font-size: max(12px, 3.9cqw);
+  line-height: 1.5;
+}
+.works.is-mob .th-cta .cta.pri {
+  min-height: max(42px, 11.5cqw);
+}
+/* wide screens (card on its side) */
+.works:not(.is-mob) .th {
+  padding: 4.4cqw 5.2cqw 5.6cqw;
+}
+.works:not(.is-mob) .th-sub {
+  margin-top: 1.2cqw;
+}
+.works:not(.is-mob) .th-pic {
+  margin-top: 3.2cqw;
+}
+.works:not(.is-mob) .th-idea,
+.works:not(.is-mob) .th-snap,
+.works:not(.is-mob) .th-cta {
+  margin-top: 3.6cqw;
+  padding: 0.2cqw 3.6cqw 0.4cqw;
+}
+.works:not(.is-mob) .th-idea {
+  padding-left: 2.2cqw;
+}
+.works:not(.is-mob) .th-cta {
+  padding-right: 0;
+}
+.works:not(.is-mob) .th h4,
+.works:not(.is-mob) .th-cta::before {
+  margin-bottom: 1.7cqw;
+}
+.works:not(.is-mob) .th-waves {
+  height: 4.5cqw;
+  opacity: 0.55;
+}
+/* very small phones: the card is too short for everything, so the snapshot row steps aside
+   and the title, banner, idea and button keep their breathing room */
+.works.is-mob.short .th-snap {
+  display: none;
+}
+/* phones: a feature snapshot puts its small icon beside the word, to stay as compact as a number row */
+.works.is-mob .snap.feat {
+  gap: 2.4cqw;
+}
+.works.is-mob .snap.feat li {
+  grid-template-columns: auto 1fr;
+  column-gap: 1.8cqw;
+  row-gap: 0.8cqw;
+  align-items: start;
+}
+.works.is-mob .snap.feat .si {
+  grid-row: span 2;
+  width: 6.5cqw;
+  height: 6.5cqw;
+  border-radius: 1.8cqw;
+}
+.works.is-mob .snap.feat b {
+  font-size: max(11.5px, 3.5cqw);
+}
+/* wide screens: the case-study button stays on one line */
+.works:not(.is-mob) .th-cta .cta.pri {
+  white-space: nowrap;
+  padding: 0.5cqw 1.8cqw;
 }

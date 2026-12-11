@@ -1,4 +1,4 @@
-/* PROJECTS: the five case studies that fill the Works deck, and the markup for each card.
+/* PROJECTS: the four case studies that fill the Works deck, and the markup for each card.
    Everything is placeholder content until the real projects arrive. Each project has:
    t title · c category · n number word · one short description · role · time timeline · team
    imp/il impact and its label · tools · b the "behind the card" story · cs case-study link.
@@ -15,6 +15,7 @@ const P = [
   {
     // the first real project (content from Dinesh's DecaHub showcase); the other four are still placeholders
     t: "Decathlon",
+    card: "assets/cards/decathlon.webp",
     c: "DecaHub",
     sub: "Gamification Redesign",
     subB: "DecaHub",
@@ -41,95 +42,104 @@ const P = [
     },
   },
   {
-    t: "Gridline",
-    c: "at work",
+    // the second real project: Block, a gym booking app (content from Dinesh's Block showcase)
+    t: "Block",
+    card: "assets/cards/block.webp",
+    c: "Gym booking app",
+    sub: "Gym Booking App",
+    subB: "Workout Anywhere, Anytime",
     n: "Two",
-    k: "grid",
-    one: "A visual builder for setting up enterprise data grids without writing config.",
-    role: "Lead UX designer",
-    time: "6 months",
-    team: "2 designers, 6 developers",
+    k: "gym",
+    banner: "assets/block-banner.webp",
+    one: "Making fitness more accessible by helping users discover nearby gyms, explore facilities and book workout slots without being tied to one gym.",
+    // features rather than numbers: shown as a word with a short line under it
+    snapKind: "feat",
+    snap: [
+      ["pin", "Gym Discovery", "Find nearby gyms"],
+      ["clock", "Time Slots", "Flexible booking"],
+      ["ticket", "Pay Per Visit", "No fixed membership"],
+    ],
+    role: "To be added",
+    time: "To be added",
+    team: "To be added",
     imp: "To be added",
     il: "placeholder",
-    tools: ["Figma", "ProtoPie", "Storybook"],
+    tools: [],
     b: {
-      p: "Developers spent days reading docs to set up features like filtering and grouping, then still got them wrong.",
-      a: "Watched 9 developers configure a grid, mapped every place they reached for the docs, and prototyped a live-preview panel.",
-      s: "A side panel of plain-language toggles with the grid updating live beside it, and code you can copy.",
-      d: "Every toggle shows its effect on real sample data instead of a description. It cut most of the doc lookups.",
+      p: "To be added.",
+      a: "To be added.",
+      s: "To be added.",
+      d: "To be added.",
     },
   },
   {
-    t: "Kolam Studio",
-    c: "side project",
+    // the third real project: YB Drivers, a driver booking website taken from design to live
+    t: "YB Drivers",
+    card: "assets/cards/ybd.webp",
+    c: "Driver booking site",
+    sub: "Driver Booking Website",
+    subB: "Design to Live",
     n: "Three",
-    k: "kolam",
-    one: "Draw, generate and export kolam patterns from a simple dot grid.",
-    role: "Designer and developer",
-    time: "4 weekends",
-    team: "Solo",
+    k: "drive",
+    banner: "assets/ybd-banner.webp",
+    one: "Making it easier to book trusted, verified drivers for your own car through a simple website, transparent pricing and WhatsApp booking.",
+    snap: [
+      ["pages", "22", "Pages", "Designed & shipped"],
+      ["bolt", "48h", "Launch", "Sketch to live"],
+      ["spark", "0", "Developers", "AI-assisted build"],
+    ],
+    role: "To be added",
+    time: "To be added",
+    team: "To be added",
     imp: "To be added",
     il: "placeholder",
-    tools: ["Figma", "Svelte", "Canvas API"],
+    tools: [],
     b: {
-      p: "Kolam is drawn on a dot grid, but every digital tool I tried treated it like free drawing.",
-      a: "Turned the rules of the dot grid into constraints, so any line you draw snaps into a valid loop.",
-      s: "A grid editor, a generator with three sliders, and SVG export for print and textiles.",
-      d: "I kept just three controls. More options made the patterns look less like kolam, not more.",
+      p: "To be added.",
+      a: "To be added.",
+      s: "To be added.",
+      d: "To be added.",
     },
   },
   {
-    t: "Pulse Desk",
-    c: "at work",
+    // the fourth real project: Hireforit, a marketplace for independent creative talent
+    t: "Hireforit",
+    card: "assets/cards/hireforit.webp",
+    c: "Creative talent marketplace",
+    sub: "Creative Talent Marketplace",
+    subB: "HIFI",
     n: "Four",
-    k: "pulse",
-    one: "A support inbox that sorts tickets by urgency instead of arrival time.",
-    role: "UX designer",
-    time: "3 months",
-    team: "PM, 4 developers",
+    k: "talent",
+    banner: "assets/hireforit-banner.webp",
+    one: "Bringing independent creative talent online, making it easier for people to discover, connect with and hire skilled creators for their everyday and special occasions.",
+    snapKind: "feat",
+    snap: [
+      ["search", "Discover", "Find local creators"],
+      ["frame", "Showcase", "Creator portfolios"],
+      ["chat", "Connect", "Direct communication"],
+    ],
+    role: "To be added",
+    time: "To be added",
+    team: "To be added",
     imp: "To be added",
     il: "placeholder",
-    tools: ["Figma", "Maze", "Jira"],
+    tools: [],
     b: {
-      p: "Urgent tickets sat behind easy ones because the queue only knew when each ticket arrived.",
-      a: "Ran card sorts with 14 support agents to agree what urgent means, then tested three queue layouts in Maze.",
-      s: "An urgency score on every ticket, a split queue view and one-key triage shortcuts.",
-      d: "Agents can always see why a ticket was scored high. Trust in the sorting came from that one line.",
-    },
-  },
-  {
-    t: "FrameFlow",
-    c: "indie app",
-    n: "Five",
-    k: "film",
-    one: "A cinema journal for people who rewatch films and want to remember why.",
-    role: "Designer and builder",
-    time: "8 weeks",
-    team: "Solo",
-    imp: "To be added",
-    il: "placeholder",
-    tools: ["Figma", "React Native", "TMDB API"],
-    b: {
-      p: "Watchlist apps track what you watched, but not what a film meant to you the third time around.",
-      a: "Kept a paper film diary for a month and designed the app around what I actually wrote down.",
-      s: "A timeline per film with a note for every watch, mood tags and a yearly rewatch recap.",
-      d: "There are no star ratings. A short line per watch says more, and people kept writing them.",
+      p: "To be added.",
+      a: "To be added.",
+      s: "To be added.",
+      d: "To be added.",
     },
   },
 ];
 const IX = ["•", "••", "∴", "::", "⁘"];
 const DD = [
   `<ellipse cx="24" cy="46" rx="13" ry="4.5"/><path d="M11 46v-6M37 46v-6"/><ellipse cx="24" cy="40" rx="13" ry="4.5"/><path d="M11 40v-6M37 40v-6"/><ellipse cx="24" cy="34" rx="13" ry="4.5"/><path class="acc" d="M34 20q10-14 18 0" stroke-dasharray="2 4"/><circle class="acc" cx="52" cy="22" r="3"/><path d="M14 18l4-6l4 6"/>`,
-  `<rect x="6" y="8" width="36" height="36" rx="3"/><path d="M6 20h36M6 32h36M18 8v36M30 8v36"/><path class="acc" d="M34 54l18-18l5 5l-18 18h-5z"/><path class="acc" d="M48 40l5 5"/>`,
-  rd(20, 20, 10) +
-    rd(40, 20, 10) +
-    rd(20, 40, 10) +
-    rd(40, 40, 10) +
-    rd(30, 30, 27, 0.24),
-  `<path d="M8 12h42a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H26l-11 9v-9H8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path class="acc" d="M9 28h9l4-8l6 16l5-11l3 3h12"/>`,
+  `<rect x="6" y="22" width="6" height="20" rx="2"/><rect x="12" y="26" width="4" height="12" rx="1"/><path d="M16 32h24"/><rect x="40" y="26" width="4" height="12" rx="1"/><rect x="44" y="22" width="6" height="20" rx="2"/><path class="acc" d="M46 4a6 6 0 0 1 6 6c0 5-6 10-6 10s-6-5-6-10a6 6 0 0 1 6-6z"/><circle class="acc" cx="46" cy="10" r="1.8"/>`,
+  `<circle cx="27" cy="27" r="20"/><circle cx="27" cy="27" r="5"/><path d="M7 27h15M32 27h15M27 32v15"/><circle class="acc" cx="44" cy="49" r="4"/><path class="acc" d="M48 49h9M54 49v4M57 49v3"/>`,
+  `<rect x="5" y="17" width="40" height="28" rx="4"/><path d="M15 17l4-6h12l4 6"/><circle cx="25" cy="31" r="8"/><path class="acc" d="M48 4l2 6.5L56.5 12 50 14l-2 6.5-2-6.5-6.5-2 6.5-1.5z"/>`,
   `<circle cx="28" cy="28" r="21"/><circle cx="28" cy="28" r="4"/><circle cx="28" cy="15" r="5"/><circle cx="28" cy="41" r="5"/><circle cx="15" cy="28" r="5"/><circle cx="41" cy="28" r="5"/><path class="acc" d="M28 49h28"/>`,
 ];
-DD[2] = `<path d="${DD[2]}"/><g class="acc"><circle cx="20" cy="20" r="1.2"/><circle cx="40" cy="20" r="1.2"/><circle cx="20" cy="40" r="1.2"/><circle cx="40" cy="40" r="1.2"/></g>`;
 const esc = (t) =>
   String(t).replace(
     /[&<>"']/g,
@@ -138,9 +148,12 @@ const esc = (t) =>
         c
       ],
   );
-// a deck card's face: wine card, gold frame, the project's mark in a gold ring, its name and category
+// a deck card's face: the project's own card art edge to edge under the shining gold frame.
+// (a project without card art falls back to the wine card with its mark in a gold ring)
 const face = (i) =>
-  `<div class="cf"><i class="cf-frame"></i><span class="ix">${IX[i]}</span><span class="cf-em"><svg class="dd" viewBox="0 0 60 60" aria-hidden="true">${DD[i]}</svg></span><span class="ct">${esc(P[i].t)}</span><span class="cc">${esc(P[i].c)}</span><span class="ix b">${IX[i]}</span></div>`;
+  P[i].card
+    ? `<div class="cf art"><img class="cf-art" src="${P[i].card}" alt="" draggable="false" decoding="async"><i class="cf-frame"></i><span class="sr">${esc(P[i].t)}, ${esc(P[i].c)}</span></div>`
+    : `<div class="cf"><i class="cf-frame"></i><span class="ix">${IX[i]}</span><span class="cf-em"><svg class="dd" viewBox="0 0 60 60" aria-hidden="true">${DD[i]}</svg></span><span class="ct">${esc(P[i].t)}</span><span class="cc">${esc(P[i].c)}</span><span class="ix b">${IX[i]}</span></div>`;
 function mock(i) {
   const S = "#F3EBDD",
     L = "#d9cdb9",
@@ -314,6 +327,19 @@ const SNAP_ICON = {
     '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
   tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
   crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pages:
+    '<path d="M8 3h8l4 4v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M16 3v4h4M9 12h7M9 16h5"/>',
+  bolt: '<path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"/>',
+  spark:
+    '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+  frame:
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',
+  chat: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
+  ticket:
+    '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
 };
 
 // the featured card, front: a portrait showcase with the deck card's proportions.
@@ -324,10 +350,11 @@ function frontHTML(i) {
     ? `${esc(p.sub)}${p.subB ? ` — <b>${esc(p.subB)}</b>` : ""}`
     : esc(p.c);
   const pic = p.banner
-    ? `<img src="${p.banner}" alt="" loading="lazy" decoding="async">`
+    ? // the whole picture is always shown (contain); a soft, blurred copy fills any space around it
+      `<img class="pic-bg" src="${p.banner}" alt="" aria-hidden="true" decoding="async"><img class="pic-fg" src="${p.banner}" alt="" decoding="async">`
     : `<svg class="mk" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${mock(i)}</svg><span class="tag-ph">Picture to be added</span>`;
   const snap = p.snap
-    ? `<ul class="snap">${p.snap.map(([ic, n, l]) => `<li><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">${SNAP_ICON[ic] || ""}</svg></span><b>${esc(n)}</b><small>${esc(l)}</small></li>`).join("")}</ul>`
+    ? `<ul class="snap${p.snapKind === "feat" ? " feat" : ""}">${p.snap.map(([ic, n, l, s2]) => `<li><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">${SNAP_ICON[ic] || ""}</svg></span><b>${esc(n)}</b><small>${esc(l)}${s2 ? `<span>${esc(s2)}</span>` : ""}</small></li>`).join("")}</ul>`
     : `<p class="snap-ph">Snapshot to be added</p>`;
   return `<div class="th">
   <svg class="th-swirl" viewBox="0 0 300 120" aria-hidden="true"><path d="M40 70C20 40 70 12 130 14s150 18 150 46-70 46-150 44S10 92 46 56C70 34 120 26 170 34"/></svg>
@@ -342,12 +369,12 @@ function frontHTML(i) {
 
 // the featured card, back: the facts and the short story behind it
 function backHTML(i) {
-  const p = P[i],
-    b = p.b;
-  return `<div class="cv">${face(i)}</div><div class="bk"><p class="bk-h">Behind ${esc(p.t)}<small>The short story, before the full case study</small></p>
- <dl class="bk-facts"><div><dt>Role</dt><dd>${esc(p.role)}</dd></div><div><dt>Timeline</dt><dd>${esc(p.time)}</dd></div><div><dt>Team</dt><dd>${esc(p.team)}</dd></div><div><dt>Impact</dt><dd>${esc(p.imp)}</dd></div></dl>
- <div class="bk-grid"><section><h4>The problem</h4><p>${esc(b.p)}</p></section><section><h4>What I tried</h4><p>${esc(b.a)}</p></section><section><h4>What shipped</h4><p>${esc(b.s)}</p></section><section class="dec"><h4>A decision I'd defend</h4><p>${esc(b.d)}</p></section></div>
- <div class="bk-foot"><svg viewBox="0 0 60 60" aria-hidden="true">${DD[i]}</svg><div class="ctas"><button class="cta" data-cs="2-minute read">2-min read</button><button class="cta pri" data-cs="Full case study">Full case study</button></div></div></div>`;
+  // the reverse of the featured card is the project's own deck card, standing on a soft blur of its art;
+  // the full story lives behind "Read full case study" on the front
+  const p = P[i];
+  return `<div class="cv">${face(i)}</div><div class="bk bk-card">${
+    p.card ? `<img class="bk-bg" src="${p.card}" alt="" aria-hidden="true" decoding="async">` : ""
+  }<div class="bk-art">${face(i)}</div></div>`;
 }
 
 /* the deck's emblem: a kolam lattice, a rotated grid of linked loops (no playing-card suits anywhere) */
@@ -375,8 +402,8 @@ const BOX_HTML = `<div class="bx" id="box" aria-hidden="true">
   <div class="bx-f bx-bot"></div>
   <div class="bx-f bx-in"></div>
   <div class="bx-f bx-l"><i class="bx-gold"></i><span class="bx-dk">DK.</span><span class="bx-spine">Project Deck</span></div>
-  <div class="bx-f bx-r"><i class="bx-gold"></i><span class="bx-spine">A collection of 5 builds</span></div>
-  <div class="bx-f bx-front"><i class="bx-gold"></i><i class="bx-notch"></i><div class="bx-label">${EMBLEM}<b class="bx-title">Project<br>Deck</b><span class="bx-sub">A collection of<br>5 builds</span><i class="bx-pip"></i></div></div>
+  <div class="bx-f bx-r"><i class="bx-gold"></i><span class="bx-spine">A collection of 4 builds</span></div>
+  <div class="bx-f bx-front"><i class="bx-gold"></i><i class="bx-notch"></i><div class="bx-label">${EMBLEM}<b class="bx-title">Project<br>Deck</b><span class="bx-sub">A collection of<br>4 builds</span><i class="bx-pip"></i></div></div>
   <div class="bx-lid" id="boxLid">
     <div class="bx-f lid-top"><i class="bx-gold"></i>${EMBLEM}</div>
     <div class="bx-f lid-under"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><g stroke="#F2B84B" stroke-opacity=".55" stroke-width=".6">${Array.from(

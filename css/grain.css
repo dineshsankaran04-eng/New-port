@@ -86,3 +86,13 @@ body::after {
     animation: none !important;
   }
 }
+
+/* the grain steps aside while the live Playground is on screen, so that site shows exactly as it does on its own */
+.grain,
+body::after {
+  transition: opacity 0.4s ease;
+}
+body.pg-on::after,
+body.pg-on .grain {
+  opacity: 0;
+}

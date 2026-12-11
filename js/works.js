@@ -1,13 +1,13 @@
-/* WORKS: a deck of five project cards.
-   The deck comes out of the fort's lit gate at the end of the walk, opens into a fan of five cards, and deals one
+/* WORKS: a deck of four project cards.
+   The deck comes out of the fort's lit gate at the end of the walk, opens into a fan of four cards, and deals one
    project at a time into the featured card above it. After the fifth project the cards gather back into the deck,
-   which drops out through the bottom of the screen and the Decisions chapter begins.
+   which drops out through the bottom of the screen and the Playground begins.
 
    One state drives everything (ST below). Its stage value S moves smoothly between whole numbers:
      1  the deck, closed, settled in the middle of the screen
-     2  the deck open, five cards fanned along the bottom
+     2  the deck open, four cards fanned along the bottom
      3  a project dealt into the featured card (which one is ST.A)
-     4  the deck gathered, gone through the bottom; Decisions on screen
+     4  the deck gathered, gone through the bottom; the Playground on screen
    Every scroll notch, swipe or arrow key moves exactly one step: 1 → 2 → 3 (project 1) → … → project 5 → 4.
    Clicks on cards, the arrows and the dots change ST.A directly; scrolling always continues from ST.A. */
 
@@ -26,11 +26,19 @@ const Works = (() => {
     backBtn = $("#backBtn"),
     deckEl = $("#deck3d"),
     pickHint = $("#pickHint"),
-    decEl = $("#decisions"),
+    pgEl = $("#playground"),
+    pgFrame = $("#pgFrame"),
     intro = $("#wkIntro"),
     navWorks = $$('a[data-go="works"]'),
-    navDec = $$('a[data-go="decisions"]');
+    navPg = $$('a[data-go="playground"]');
   const N = P.length;
+  // load every card's art up front, so a card never turns over blank while its picture is still arriving
+  P.forEach((p) => {
+    if (!p.card) return;
+    const im = new Image();
+    im.src = p.card;
+    im.decode?.().catch(() => {});
+  });
 
   /* ---------- the deck's life: a slow float, a tilt toward the cursor, and gold that catches the light ----------
      AM.x / AM.y: the cursor across the screen (-1 … 1), smoothed. AM.t: seconds, for the float.
@@ -150,7 +158,7 @@ const Works = (() => {
       gap = compact ? 8 : 12;
     // the featured card is a deck card grown large and laid on its side as a wide banner card on
     // wide screens, and kept upright (5:7) on phones where a sideways card would be too small to read
-    const R = mob ? 1.4 : 1.85;
+    const R = mob ? 1.42 : 1.45;
     let fw, fh, headH, showTop;
     head.style.top = top0 + "px";
     intro.style.top = top0 + (mob ? 24 : 8) + "px";
@@ -203,13 +211,18 @@ const Works = (() => {
     L.by = L.showTop + fh / 2;
     // the fan along the bottom centre
     L.fanY = H - fanBottom - L.ch / 2;
-    L.spread = L.cw * (mob ? 0.5 : tab ? 0.72 : 0.84);
-    L.rot = mob ? 6 : tab ? 7 : 8.5;
+    // the cards sit almost side by side so each card's art and name read in full,
+    // closing up only when the screen is too narrow for that
+    L.spread = Math.min(
+      L.cw * (mob ? 0.96 : tab ? 1.02 : 1.08),
+      (W - (mob ? 28 : 120) - L.cw) / Math.max(1, N - 1),
+    );
+    L.rot = mob ? 4 : tab ? 5.5 : 6.5;
     L.arc = L.ch * (mob ? 0.025 : 0.035);
     // the closed deck rests in the middle of the screen, large enough to read as an object
     L.packY = mob ? H * 0.46 : H * 0.5;
     L.boxS = mob ? 1.5 : compact ? 1.45 : 1.65;
-    // the box, in its own units: just big enough to hold five cards upright
+    // the box, in its own units: just big enough to hold the cards upright
     L.BW = L.cw * 1.12;
     L.BH = L.ch * 1.08;
     L.BD = L.cw * 0.36;
@@ -541,14 +554,47 @@ const Works = (() => {
     head.style.opacity = f(hd);
     head.style.transform = `translateY(${f((1 - hd) * 14)}px)`;
     pickHint.style.opacity = f(L.mob && S >= 1.9 && S <= 2.1 ? 1 : 0);
-    // Decisions arrives after the box has gone
+    // the Playground rises in after the box has gone; its site starts loading a little before that
+    if (S >= 3.4 && !inWalk) loadPlayground();
     const dIn = S >= 3 ? clamp((S - 3.82) / 0.18) : 0;
-    decEl.style.opacity = f(EASE(dIn));
-    decEl.style.visibility = dIn > 0 ? "visible" : "hidden";
-    decEl.querySelector(".dec-in").style.transform =
-      `translateY(${f((1 - EASE(dIn)) * 24)}px)`;
+    pgEl.style.opacity = f(EASE(dIn));
+    pgEl.style.visibility = dIn > 0 ? "visible" : "hidden";
+    // the film grain steps aside while the live playground is up, so it shows exactly as it does on its own
+    document.body.classList.toggle("pg-on", dIn > 0.5 && pgEl.classList.contains("live"));
+    pgEl.firstElementChild.style.transform =
+      `translateY(${f((1 - EASE(dIn)) * 28)}px)`;
     navWorks.forEach((a) => a.classList.toggle("on", cur >= 1 && S < 3.6));
-    navDec.forEach((a) => a.classList.toggle("on", cur >= 1 && S >= 3.6));
+    navPg.forEach((a) => a.classList.toggle("on", cur >= 1 && S >= 3.6));
+  }
+
+  /* ---------- the Playground: Dinesh's experiments site, live inside the page ----------
+     Embedded only on the published site (github.io), where the portfolio and the playground share one
+     address: there, scrolling up past the top of the playground carries on up into Works. */
+  let pgLoaded = false;
+  function loadPlayground() {
+    if (pgLoaded) return;
+    pgLoaded = true;
+    if (!/\.github\.io$/.test(location.hostname)) return; // elsewhere the stand-in stays
+    pgFrame.hidden = false;
+    pgFrame.addEventListener("load", () => {
+      pgEl.classList.add("live");
+      try {
+        const w = pgFrame.contentWindow;
+        w.addEventListener(
+          "wheel",
+          (e) => {
+            if (e.deltaY < 0 && w.scrollY <= 0)
+              pgEl.dispatchEvent(
+                new WheelEvent("wheel", { deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true }),
+              );
+          },
+          { passive: true },
+        );
+      } catch (err) {
+        /* a different address: the playground still works, it just keeps its scroll to itself */
+      }
+    });
+    pgFrame.src = pgFrame.dataset.src;
   }
 
   /* ---------- the stage tween ---------- */
@@ -1035,10 +1081,10 @@ const Works = (() => {
   /* ---------- the nav: going straight to a section ----------
      Scrolling always plays the full walk and the deck in order. A nav link or the logo does not:
      a veil sweeps across, the page changes behind it, and the section plays only its last beat
-     (the hero's name rising, the featured card landing, Decisions arriving) as the veil lifts. */
+     (the hero's name rising, the featured card landing, the Playground arriving) as the veil lifts. */
   const veil = $("#veil"),
     veilT = $("#veilT");
-  const NAMES = ["Home", "Works", "Decisions"];
+  const NAMES = ["Home", "Works", "Playground"];
   let jumping = false;
   const here = () => (cur < 0.5 ? 0 : ST.S >= 3.6 ? 2 : 1);
   function navTo(stageTo) {
