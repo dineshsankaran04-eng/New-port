@@ -27,7 +27,7 @@ const Works = (() => {
     deckEl = $("#deck3d"),
     pickHint = $("#pickHint"),
     pgEl = $("#playground"),
-    pgFrame = $("#pgFrame"),
+    pgScroll = $("#pgScroll"),
     intro = $("#wkIntro"),
     navWorks = $$('a[data-go="works"]'),
     navPg = $$('a[data-go="playground"]');
@@ -554,48 +554,22 @@ const Works = (() => {
     head.style.opacity = f(hd);
     head.style.transform = `translateY(${f((1 - hd) * 14)}px)`;
     pickHint.style.opacity = f(L.mob && S >= 1.9 && S <= 2.1 ? 1 : 0);
-    // the Playground rises in after the box has gone; its site starts loading a little before that
-    if (S >= 3.4 && !inWalk) loadPlayground();
+    // the Playground rises in after the box has gone
     const dIn = S >= 3 ? clamp((S - 3.82) / 0.18) : 0;
     pgEl.style.opacity = f(EASE(dIn));
     pgEl.style.visibility = dIn > 0 ? "visible" : "hidden";
-    // the film grain steps aside while the live playground is up, so it shows exactly as it does on its own
-    document.body.classList.toggle("pg-on", dIn > 0.5 && pgEl.classList.contains("live"));
     pgEl.firstElementChild.style.transform =
       `translateY(${f((1 - EASE(dIn)) * 28)}px)`;
     navWorks.forEach((a) => a.classList.toggle("on", cur >= 1 && S < 3.6));
     navPg.forEach((a) => a.classList.toggle("on", cur >= 1 && S >= 3.6));
   }
 
-  /* ---------- the Playground: Dinesh's experiments site, live inside the page ----------
-     Embedded only on the published site (github.io), where the portfolio and the playground share one
-     address: there, scrolling up past the top of the playground carries on up into Works. */
-  let pgLoaded = false;
-  function loadPlayground() {
-    if (pgLoaded) return;
-    pgLoaded = true;
-    if (!/\.github\.io$/.test(location.hostname)) return; // elsewhere the stand-in stays
-    pgFrame.hidden = false;
-    pgFrame.addEventListener("load", () => {
-      pgEl.classList.add("live");
-      try {
-        const w = pgFrame.contentWindow;
-        w.addEventListener(
-          "wheel",
-          (e) => {
-            if (e.deltaY < 0 && w.scrollY <= 0)
-              pgEl.dispatchEvent(
-                new WheelEvent("wheel", { deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true }),
-              );
-          },
-          { passive: true },
-        );
-      } catch (err) {
-        /* a different address: the playground still works, it just keeps its scroll to itself */
-      }
-    });
-    pgFrame.src = pgFrame.dataset.src;
-  }
+  /* the Playground board scrolls on its own; past its top, a scroll up carries on into Works */
+  const inBoard = (t) => pgScroll && pgScroll.contains(t) && ST.S >= 3.9;
+  const boardCanScroll = (dir) =>
+    dir > 0
+      ? pgScroll.scrollTop + pgScroll.clientHeight < pgScroll.scrollHeight - 1
+      : pgScroll.scrollTop > 0;
 
   /* ---------- the stage tween ---------- */
   const DUR = { 1: 3400, 2: 1000, 3: 3400 }; // ms to cross from n to n+1
@@ -837,6 +811,11 @@ const Works = (() => {
       (e) => {
         if (!mnav.hidden) return;
         if (e.target.closest(".bk")) return; // the back of the card can scroll its own text
+        if (inBoard(e.target)) {
+          const dir = e.deltaY > 0 ? 1 : -1;
+          if (boardCanScroll(dir)) return; // the board scrolls itself
+          if (dir > 0) return e.preventDefault(); // already at the bottom
+        }
         e.preventDefault();
         lastWheel = performance.now();
         if (wheelLock || Math.abs(e.deltaY) < 4) return;
@@ -857,6 +836,7 @@ const Works = (() => {
           y: e.touches[0].clientY,
           done: false,
           onBig: !!e.target.closest("#big"),
+          board: inBoard(e.target),
         };
       },
       { passive: true },
@@ -868,6 +848,8 @@ const Works = (() => {
         if (e.target.closest(".bk")) return;
         const dx = e.touches[0].clientX - t0.x,
           dy = e.touches[0].clientY - t0.y;
+        // on the Playground board the finger scrolls the board; pulling down at its top goes back to Works
+        if (t0.board && (dy < 0 || pgScroll.scrollTop > 0)) return;
         e.preventDefault();
         if (t0.done) return;
         if (Math.abs(dy) > 36 && Math.abs(dy) > Math.abs(dx) * 1.2) {
@@ -1095,6 +1077,8 @@ const Works = (() => {
       // already there: just finish the move in place (open the deck to a project, or settle the hero)
       if (want === 1 && !busy() && ST.S < 3) goStage(3);
       if (want === 0 && cur > 0 && !anim) goTo(0, 900);
+      // already on the Playground (e.g. from the footer): glide back to the top of the board
+      if (want === 2) pgScroll.scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" });
       return;
     }
     jump(want, now);

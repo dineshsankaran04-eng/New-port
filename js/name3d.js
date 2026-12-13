@@ -1737,7 +1737,6 @@ precision mediump float;void main(){}`,
       N: {
         T: 0.055,
         DEP: 0.4,
-        pop: 1,
         shell: COL.cream,
         wall: COL.wall,
         build({ add, W, T, Z, L }) {
@@ -2016,7 +2015,6 @@ precision mediump float;void main(){}`,
       E: {
         T: 0.05,
         DEP: 0.4,
-        pop: 1,
         shell: COL.cream,
         wall: COL.wall,
         build({ add, W, T, Z, L }) {
@@ -2228,7 +2226,6 @@ precision mediump float;void main(){}`,
       S: {
         T: 0.05,
         DEP: 0.4,
-        pop: 1,
         shell: COL.cream,
         wall: COL.wall,
         build({ add, W, T, Z, L }) {
@@ -2578,7 +2575,6 @@ precision mediump float;void main(){}`,
       H: {
         T: 0.05,
         DEP: 0.4,
-        pop: 1,
         shell: COL.cream,
         wall: COL.wall,
         build({ add, W, T, Z, L }) {
@@ -2892,7 +2888,9 @@ precision mediump float;void main(){}`,
       const fs = parseFloat(getComputedStyle(host).fontSize) || 100;
       padL = Math.round(fs * 0.6);
       padT = Math.round(fs * 0.8);
-      PK = fs < 90 ? 1.42 : fs < 130 ? 1.3 : 1.2;
+      // keep the miniature props proportionate to the letter cavity: one restrained scale for all six
+      // (a bigger boost on small sizes let several worlds spill beyond their letterforms)
+      PK = 1.08;
       const padB = fs * 0.45,
         padR = fs * 0.5;
       cw = Math.round(host.offsetWidth + padL + padR);
@@ -2998,12 +2996,13 @@ precision mediump float;void main(){}`,
         if (o.flyout != null) {
           const u = rm ? 0.3 : (t * 0.22 + o.flyout / 3) % 1,
             d = o.fdir || [-1, 1, 1];
-          o.dt[0] = d[0] * u * 0.2;
-          o.dt[1] = d[1] * u * 0.32;
-          o.dt[2] = d[2] * u * 0.45;
-          o.dr[2] = o.r[2] + u * 2.4 * (o.flyout % 2 ? 1 : -1);
-          o.dr[0] = Math.sin(u * 6) * 0.4;
-          const f = Math.sin(Math.PI * u) * 1.25;
+          // story accents stay close to their world instead of drifting outside the letter
+          o.dt[0] = d[0] * u * 0.12;
+          o.dt[1] = d[1] * u * 0.18;
+          o.dt[2] = d[2] * u * 0.22;
+          o.dr[2] = o.r[2] + u * 1.3 * (o.flyout % 2 ? 1 : -1);
+          o.dr[0] = Math.sin(u * 6) * 0.2;
+          const f = Math.sin(Math.PI * u) * 1.05;
           o.ds = [f, f, f];
         }
         if (o.film2 != null && L.film2) {
@@ -3078,7 +3077,7 @@ precision mediump float;void main(){}`,
       const G = M.mul(
         M.t((L.cx - cw / 2) / ppu - 0.02 * turn, -(L.cy - ch / 2) / ppu + lift, 0),
         M.mul(
-          M.s(1 + 0.1 * grow, 1 + 0.1 * grow, 1 + 0.1 * grow),
+          M.s(1 + 0.06 * grow, 1 + 0.06 * grow, 1 + 0.06 * grow),
           M.mul(
             M.rx((L.cfg.rx ?? 0.1) * turn),
             M.mul(M.ry((L.cfg.ry ?? 0.2) * turn), M.mul(M.s(1, 1, depth), M.t(-W / 2, -0.5, DEP / 2))),
@@ -3291,7 +3290,14 @@ precision mediump float;void main(){}`,
     host.addEventListener('pointerdown', endIntro, true);
     addEventListener('wheel', endIntro, { passive: true });
     addEventListener('keydown', endIntro);
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    // wait for Archivo itself (not just fonts.ready), so the letters are traced from the real glyphs
+    (document.fonts
+      ? document.fonts
+          .load("900 100px Archivo")
+          .catch(() => {})
+          .then(() => document.fonts.ready)
+      : Promise.resolve()
+    ).then(() => {
       measure();
       LETTERS.forEach(ensure);
       setTimeout(runIntro, 900);

@@ -27,7 +27,7 @@
   font-weight: 600;
 }
 .wk-head h2,
-.pg-stand h2 {
+.pg-head h2 {
   margin: 0;
   font: 800 clamp(34px, 4vw, 54px) / 1 var(--head);
   font-stretch: 112%;
@@ -1532,67 +1532,319 @@
   color: var(--cream);
 }
 
-/* ---------- the Playground: the experiments site, live in a window under the nav ---------- */
+/* ---------- the Playground: the latest experiments, as cards on warm charcoal plinths ----------
+   The plinth is a lifted warm charcoal, a step above the page, so the experiments' own dark
+   thumbnails still read as objects resting on it; it warms a little on hover. */
 .playground {
+  --plinth: #262121;
+  --plinth-hover: #2d2726;
   position: absolute;
   inset: 0;
   z-index: 4;
-  padding: 78px max(16px, 3vw) max(16px, 2.4vw);
+  padding-top: 64px;
   opacity: 0;
   visibility: hidden;
 }
-.pg-frame {
-  position: relative;
+.pg-scroll {
   height: 100%;
-  overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid rgba(242, 198, 110, 0.28);
-  background: #1d1819;
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    0 0 0 6px rgba(242, 198, 110, 0.04);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(246, 217, 166, 0.18) transparent;
 }
-.pg-frame iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: #fff;
-  opacity: 0;
-  transition: opacity 0.5s ease;
+.pg-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 44px) max(16px, 4vw) 0;
 }
-.playground.live .pg-frame iframe {
-  opacity: 1;
-}
-.pg-stand {
-  position: absolute;
-  inset: 0;
+.pg-head {
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 10px;
-  padding: 24px;
-  text-align: center;
+  gap: 12px;
+  margin-bottom: clamp(28px, 5vh, 52px);
 }
-.pg-stand h2 {
-  font-size: clamp(44px, 7vw, 96px);
-}
-.pg-stand .sub {
+.pg-head .crumb {
   margin: 0;
-  max-width: 34ch;
 }
-.pg-note {
-  margin: 6px 0 0;
-  font: italic 400 14px/1.4 var(--body);
+.pg-head h2 {
+  font-size: clamp(44px, 6.4vw, 92px);
+}
+.pg-head .sub {
+  margin: 0;
+  max-width: 40ch;
+}
+.pg-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(246, 217, 166, 0.1);
+}
+.pg-label {
+  font: 600 11px/1 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(246, 217, 166, 0.6);
+}
+.pg-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--pg-cols, 1), minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
+  align-items: start;
+}
+.pg-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.2vw, 16px);
+  min-width: 0;
+}
+/* one experiment card: the object rests on the plinth, labels show on hover */
+.pg-card {
+  --pad: clamp(0.75rem, 9%, 2.5rem);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pg-card__link {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--card-ratio, 0.9);
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--plinth);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 217, 166, 0.05),
+    0 0 0 1px rgba(246, 217, 166, 0.04);
+  color: var(--cream);
+  text-decoration: none;
+  transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pg-card__preview {
+  position: absolute;
+  inset: var(--pad);
+  margin: auto;
+  width: calc(var(--preview-scale, 0.7) * 100%);
+  height: auto;
+  max-width: calc(100% - 2 * var(--pad));
+  max-height: calc(var(--preview-max-h, 1) * (100% - 2 * var(--pad)));
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  user-select: none;
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pg-card__link[data-bleed="bottom"] .pg-card__preview {
+  inset: var(--pad) 0 auto;
+  margin: 0 auto;
+  max-width: none;
+  max-height: none;
+  transform-origin: 50% 100%;
+}
+.pg-card__link[data-bleed="right"] .pg-card__preview {
+  inset: 0 auto 0 var(--pad);
+  margin: auto 0;
+  max-width: none;
+  max-height: none;
+  transform-origin: 0 50%;
+}
+.pg-card__meta {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: linear-gradient(to top, var(--plinth) 55%, transparent);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pg-card__title {
+  min-width: 0;
+  overflow: hidden;
+  font: 500 13px/1.25 var(--body);
+  color: var(--cream);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pg-card__cat {
+  flex-shrink: 0;
+  font: 600 10px/1 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: rgba(246, 217, 166, 0.5);
 }
-@media (max-width: 640px) {
-  .playground {
-    padding: 64px 10px 10px;
+@media (hover: hover) and (pointer: fine) {
+  .pg-card__meta {
+    opacity: 0;
+    transform: translateY(4px);
   }
-  .pg-frame {
-    border-radius: 14px;
+  .pg-card:hover .pg-card__meta,
+  .pg-card__link:focus-visible .pg-card__meta {
+    opacity: 1;
+    transform: none;
+  }
+  .pg-card:hover {
+    transform: translateY(-2px);
+  }
+  .pg-card:hover .pg-card__link {
+    background: var(--plinth-hover);
+  }
+  .pg-card:hover .pg-card__meta {
+    background: linear-gradient(to top, var(--plinth-hover) 55%, transparent);
+  }
+  .pg-card:hover .pg-card__preview {
+    transform: scale(1.03);
+  }
+}
+.pg-card__link:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+/* the way into the whole playground */
+.pg-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(24px, 4vh, 40px);
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 217, 166, 0.3);
+  font: 600 15px/1 var(--body);
+  color: var(--cream);
+  text-decoration: none;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.pg-more span {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pg-more:hover {
+  background: rgba(246, 217, 166, 0.08);
+  border-color: rgba(246, 217, 166, 0.55);
+}
+.pg-more:hover span {
+  transform: translateX(4px);
+}
+.pg-more:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+@media (max-width: 479px) {
+  .pg-card {
+    --pad: 0.875rem;
+  }
+  .pg-card__meta {
+    padding: 8px;
+  }
+  .pg-card__cat {
+    display: none;
+  }
+}
+
+/* ---------- the footer: the site's closing, at the end of the Playground board ---------- */
+.foot {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(40px, 8vh, 96px);
+  border-top: 1px solid rgba(246, 217, 166, 0.1);
+  background: linear-gradient(to bottom, rgba(36, 32, 32, 0.55), rgba(16, 13, 13, 0.9));
+}
+.foot-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(40px, 7vh, 80px) max(16px, 4vw) clamp(28px, 5vh, 48px);
+}
+.foot-big {
+  margin: 0;
+  font: 800 clamp(34px, 4.6vw, 64px) / 1.02 var(--head);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.foot-dot {
+  color: var(--crim);
+}
+.foot-sub {
+  max-width: 38ch;
+  margin: 16px 0 0;
+  font: 400 16px/1.55 var(--body);
+  color: rgba(233, 228, 220, 0.66);
+}
+.foot-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-content: start;
+}
+.foot-col {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.foot-col .pg-label {
+  margin: 0 0 4px;
+}
+.foot-col a,
+.foot-top {
+  justify-self: start;
+  white-space: nowrap;
+  font: 500 15px/1.3 var(--body);
+  color: var(--cream);
+  text-decoration: none;
+  background: linear-gradient(var(--crim), var(--crim)) 0 100% / 0 1.5px no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.foot-col a:hover,
+.foot-top:hover {
+  background-size: 100% 1.5px;
+}
+.foot-col a:focus-visible,
+.foot-top:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+.foot-soon {
+  margin: 0;
+  font: 400 15px/1.3 var(--hand);
+  color: rgba(246, 217, 166, 0.55);
+}
+.foot-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px max(16px, 4vw) 22px;
+  border-top: 1px solid rgba(246, 217, 166, 0.07);
+  font: 400 13px/1 var(--body);
+  color: rgba(233, 228, 220, 0.5);
+}
+/* the river waves from the fort, closing the walk */
+.foot-waves {
+  height: 46px;
+  opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='46' viewBox='0 0 120 46'%3E%3Cg fill='none' stroke='%23c81d3c' stroke-opacity='.45' stroke-width='1.1'%3E%3Cpath d='M-10 14C15-1 35 29 60 14S105-1 130 14'/%3E%3Cpath d='M-10 24C15 9 35 39 60 24S105 9 130 24'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ff6b7d' stroke-opacity='.16' stroke-width='.8'%3E%3Cpath d='M-10 36C15 21 35 51 60 36S105 21 130 36'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 120px 46px repeat-x;
+  -webkit-mask: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+  mask: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+}
+@media (max-width: 820px) {
+  .foot-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 479px) {
+  .foot-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .foot-col:last-child {
+    grid-column: 1 / -1;
   }
 }
 
