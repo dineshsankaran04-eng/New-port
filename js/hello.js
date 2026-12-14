@@ -333,23 +333,23 @@
     return `polygon(${pts.join(",")})`;
   }
 
-  // the note goes to the Google Sheet's web app (data-endpoint on #tw). Google's script answers
-  // through a redirect the browser won't let a page read, so the note is sent "no-cors": it is
-  // delivered and saved, the page just can't see the reply. Only a network failure counts as failed.
+  // the note goes to the Google Sheet's web app (data-endpoint on #tw), as plain text so the browser
+  // sends it straight away. "Sent" is only shown when the script answers that the row was saved.
   async function deliver(note) {
     const url = tw.dataset.endpoint;
     if (!url) return true;
-    if (navigator.onLine === false) return false;
     try {
-      await fetch(url, {
+      const r = await fetch(url, {
         method: "POST",
-        mode: "no-cors",
-        keepalive: true,
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(note),
       });
-      return true;
-    } catch {
+      const j = await r.json();
+      if (j && j.ok === true) return true;
+      console.warn("Say hello: the sheet did not save the note:", j && j.error);
+      return false;
+    } catch (e) {
+      console.warn("Say hello: no answer from the sheet's script:", e);
       return false;
     }
   }
