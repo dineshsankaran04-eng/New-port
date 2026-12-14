@@ -23,7 +23,11 @@
     toast = $("#sentToast"),
     field = $("#helloInput"),
     email = $("#twEmail"),
-    trap = $("#twSite");
+    trap = $("#twSite"),
+    ask = $("#twAsk"),
+    go = $("#twGo"),
+    skip = $("#twSkip"),
+    view = $("#twView");
   let openedAt = 0;
   const MAX = +input.maxLength || 600;
 
@@ -63,6 +67,16 @@
         const r = tw3.canvas.getBoundingClientRect();
         if (tw3.press(e.clientX - r.left, e.clientY - r.top)) e.preventDefault();
       });
+      if (view) {
+        view.hidden = false;
+        const syncV = () => view.setAttribute("aria-pressed", String(tw3.zoomed));
+        view.addEventListener("click", () => {
+          tw3.zoom(!tw3.zoomed);
+          syncV();
+          input.focus({ preventScroll: true });
+        });
+        tw3.syncView = syncV;
+      }
       const snd = $("#twSound");
       if (snd) {
         snd.hidden = false;
@@ -135,7 +149,8 @@
   }
 
   let strikeT = 0;
-  let lastOk = "";
+  let lastOk = "",
+    zoomT = 0;
   input.addEventListener("input", () => {
     if (busy) return;
     if (tw3) {
@@ -180,7 +195,16 @@
     if (tw3) {
       layout();
       tw3.open();
+      tw3.zoom(false);
       tw3.setText(input.value);
+      // the whole machine first; then in close, on the paper, ready to type
+      clearTimeout(zoomT);
+      zoomT = setTimeout(() => {
+        if (!tw.hidden && !busy) {
+          tw3.zoom(true);
+          tw3.syncView && tw3.syncView();
+        }
+      }, 900);
       lastOk = input.value;
       count.textContent = `${input.value.length} / ${MAX}`;
       if (!rm)
@@ -225,6 +249,8 @@
   function close(restore = true) {
     if (tw.hidden) return;
     tw.classList.remove("open");
+    if (ask && !ask.hidden) hideAsk(false);
+    clearTimeout(zoomT);
     const done = () => {
       if (tw3) tw3.close();
       tw.hidden = true;
@@ -260,10 +286,13 @@
   });
   addEventListener("keydown", (e) => {
     if (tw.hidden) return;
-    if (e.key === "Escape" && !busy) close();
+    if (e.key === "Escape" && !busy) {
+      if (ask && !ask.hidden) hideAsk();
+      else close();
+    }
     // keep focus inside the dialog
     if (e.key === "Tab") {
-      const f = [input, email, $("#twSound"), send, $(".tw-close", tw)].filter((x) => x && !x.hidden);
+      const f = (ask && !ask.hidden ? [email, skip, go, $(".tw-close", tw)] : [input, view, $("#twSound"), send, $(".tw-close", tw)]).filter((x) => x && !x.hidden);
       const i = f.indexOf(document.activeElement);
       e.preventDefault();
       f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
@@ -304,20 +333,22 @@
     return `polygon(${pts.join(",")})`;
   }
 
-  // the note goes to the Google Sheet's web app (data-endpoint on #tw). Sent as plain text, so the
-  // browser sends it straight away, without first asking the script for permission.
+  // the note goes to the Google Sheet's web app (data-endpoint on #tw). Google's script answers
+  // through a redirect the browser won't let a page read, so the note is sent "no-cors": it is
+  // delivered and saved, the page just can't see the reply. Only a network failure counts as failed.
   async function deliver(note) {
     const url = tw.dataset.endpoint;
     if (!url) return true;
+    if (navigator.onLine === false) return false;
     try {
-      const r = await fetch(url, {
+      await fetch(url, {
         method: "POST",
+        mode: "no-cors",
+        keepalive: true,
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(note),
       });
-      if (!r.ok) return false;
-      const j = await r.json().catch(() => ({ ok: true }));
-      return j.ok !== false;
+      return true;
     } catch {
       return false;
     }
@@ -336,14 +367,33 @@
     toastT = setTimeout(() => toast.classList.remove("is-on"), 3600);
   }
 
-  async function doSend() {
+  function showAsk() {
+    ask.hidden = false;
+    tw.classList.add("asking");
+    requestAnimationFrame(() => ask.classList.add("on"));
+    setTimeout(() => email.focus({ preventScroll: true }), 60);
+  }
+  function hideAsk(back = true) {
+    ask.classList.remove("on");
+    tw.classList.remove("asking");
+    ask.hidden = true;
+    email.closest(".tw-from").classList.remove("bad");
+    if (back) input.focus({ preventScroll: true });
+  }
+  async function doSend(confirmed = false) {
     if (busy) return;
     const message = input.value.trim();
     if (!message) {
       paper.classList.remove("shake");
       paper.offsetWidth;
       paper.classList.add("shake");
+      if (tw3) tw3.canvas.animate([{ translate: "0 0" }, { translate: "-6px 0" }, { translate: "5px 0" }, { translate: "0 0" }], { duration: 360 });
       input.focus({ preventScroll: true });
+      return;
+    }
+    // first, the optional reply address
+    if (!confirmed && ask) {
+      showAsk();
       return;
     }
     // the reply address is optional, but if given it has to look like one
@@ -355,6 +405,7 @@
       email.focus({ preventScroll: true });
       return;
     }
+    if (ask && !ask.hidden) hideAsk(false);
     busy = true;
     send.disabled = true;
     const payload = {
@@ -445,12 +496,18 @@
     }
     finish(await sending);
   }
-  send.addEventListener("click", doSend);
+  send.addEventListener("click", () => doSend());
+  if (go) go.addEventListener("click", () => doSend(true));
+  if (skip)
+    skip.addEventListener("click", () => {
+      email.value = "";
+      doSend(true);
+    });
   if (email) {
     email.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        doSend();
+        doSend(true);
       }
     });
     email.addEventListener("input", () => email.closest(".tw-from").classList.remove("bad"));

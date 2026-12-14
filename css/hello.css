@@ -331,31 +331,56 @@
   cursor: text;
 }
 
-/* the reply address: a slip under the machine */
+/* after Send: the optional reply address, in a small card over the actions */
+.tw-ask {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 3;
+  width: min(440px, calc(100% - 32px));
+  padding: 18px 18px 16px;
+  border: 1px solid rgba(246, 217, 166, 0.16);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(217, 20, 58, 0.14), transparent 70%),
+    rgba(24, 19, 19, 0.96);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  translate: -50% 16px;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tw-ask.on {
+  translate: -50% 0;
+  opacity: 1;
+}
+.tw-ask[hidden] {
+  display: none;
+}
+.tw-ask-t {
+  margin: 0;
+  font: 700 22px/1.1 var(--hand);
+  color: var(--cream);
+}
+.tw-ask-s {
+  margin: 6px 0 14px;
+  font: 400 14px/1.4 var(--body);
+  color: rgba(233, 228, 220, 0.62);
+}
 .tw-from {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: min(440px, 100%);
-  margin-top: clamp(6px, 1.4vh, 12px);
+  height: 48px;
   padding: 0 6px 0 16px;
-  height: 46px;
-  border: 1px solid rgba(246, 217, 166, 0.16);
+  border: 1px solid rgba(246, 217, 166, 0.18);
   border-radius: 12px;
-  background: rgba(10, 8, 8, 0.5);
-  opacity: 0;
-  translate: 0 10px;
-  transition:
-    opacity 0.4s 0.2s,
-    translate 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s;
-}
-.tw.open .tw-from {
-  opacity: 1;
-  translate: 0 0;
+  background: rgba(10, 8, 8, 0.55);
+  transition: border-color 0.25s;
 }
 .tw-from:focus-within {
-  border-color: rgba(242, 184, 75, 0.55);
+  border-color: rgba(242, 184, 75, 0.6);
 }
 .tw-from.bad {
   border-color: var(--crim);
@@ -379,11 +404,66 @@
   outline: none;
 }
 .tw-from input::placeholder {
-  color: rgba(233, 228, 220, 0.38);
+  color: rgba(233, 228, 220, 0.34);
 }
-.tw.sent .tw-from {
+.tw-ask-b {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tw-skip,
+.tw-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: 600 15px/1 var(--body);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.tw-skip {
+  border: 1px solid rgba(246, 217, 166, 0.2);
+  background: transparent;
+  color: rgba(246, 217, 166, 0.85);
+}
+.tw-skip:hover {
+  background: rgba(246, 217, 166, 0.08);
+}
+.tw-go {
+  border: 0;
+  background: var(--crim);
+  color: #fff4e4;
+  box-shadow: 0 10px 24px rgba(217, 20, 58, 0.3);
+}
+.tw-go:hover {
+  transform: translateY(-1px);
+}
+.tw-go svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tw-skip:focus-visible,
+.tw-go:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+.tw.asking .tw-actions,
+.tw.asking .tw-hint {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.tw.sent .tw-ask {
   opacity: 0;
-  transition: opacity 0.45s ease 0.12s;
 }
 /* the bot trap: off screen, out of reach */
 .tw-hp {
@@ -571,6 +651,9 @@
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.tw-view[hidden] {
+  display: none;
 }
 .tw-sound .off,
 .tw-sound[aria-pressed="false"] .on {

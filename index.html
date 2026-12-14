@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/name3d.css?v=20261214d">
 <link rel="stylesheet" href="css/works.css?v=20261214e">
 <link rel="stylesheet" href="css/about.css?v=20261214j">
-<link rel="stylesheet" href="css/hello.css?v=20261214d">
+<link rel="stylesheet" href="css/hello.css?v=20261214e">
 <link rel="stylesheet" href="css/retro.css?v=20261214d">
 <link rel="stylesheet" href="css/grain.css?v=20261214d">
 </head>
@@ -222,13 +222,23 @@
       </div>
       <textarea class="tw-input" id="twInput" maxlength="600" aria-label="Your note to Dinesh" spellcheck="false" autocomplete="off"></textarea>
     </div>
-    <label class="tw-from">
-      <span class="tw-from-l">Your email</span>
-      <input id="twEmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="so I can write back (optional)" maxlength="200">
-    </label>
     <!-- for bots only: people never see or reach this field -->
     <div class="tw-hp" aria-hidden="true"><label>Website <input id="twSite" type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <!-- after Send: an optional reply address, then the note goes -->
+    <div class="tw-ask" id="twAsk" hidden role="group" aria-labelledby="twAskT">
+      <p class="tw-ask-t" id="twAskT">Want a reply?</p>
+      <p class="tw-ask-s">Leave your email and I'll write back. It's optional.</p>
+      <label class="tw-from">
+        <span class="tw-from-l">Email</span>
+        <input id="twEmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" maxlength="200">
+      </label>
+      <div class="tw-ask-b">
+        <button class="tw-skip" id="twSkip" type="button">Skip &amp; send</button>
+        <button class="tw-go" id="twGo" type="button">Send <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.4-6.6L4 12Z"/><path d="m11.6 13.4 3.6-3.6"/></svg></button>
+      </div>
+    </div>
     <div class="tw-actions">
+      <button class="tw-sound tw-view" id="twView" type="button" hidden aria-pressed="true" aria-label="Close-up of the paper"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path class="off" d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button>
       <button class="tw-sound" id="twSound" type="button" hidden aria-pressed="true" aria-label="Typewriter sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
       <span class="tw-count" id="twCount" aria-hidden="true">0 / 600</span>
       <button class="tw-send" id="twSend" type="button">Tear &amp; send <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.4-6.6L4 12Z"/><path d="m11.6 13.4 3.6-3.6"/></svg></button>
@@ -263,8 +273,8 @@
 <script src="js/works.js?v=20261214d"></script>
 <script src="js/grain.js?v=20261214d"></script>
 <script src="js/about.js?v=20261214j"></script>
-<script src="js/typewriter3d.js?v=20261214b"></script>
-<script src="js/hello.js?v=20261214d"></script>
+<script src="js/typewriter3d.js?v=20261214c"></script>
+<script src="js/hello.js?v=20261214f"></script>
 <script src="js/retro.js?v=20261214d"></script>
 <script src="js/main.js?v=20261214d"></script>
 </body>

@@ -1163,6 +1163,8 @@ precision mediump float;void main(){}`;
       lift: 0,
       hideTop: 0,
       still: false,
+      zoom: 0,
+      zoomT: 0,
       base: null,
       hover: null,
     };
@@ -1322,12 +1324,10 @@ precision mediump float;void main(){}`;
     const AZ = -24,
       EL = 27;
     // the camera distance that fits every point with a margin, and the lens shift that centres them
-    function fitCamera() {
-      const pts = fitPoints(),
-        asp = W / H,
-        tgt = [fit.tx, fit.ty, fit.tz];
-      const mx = asp < 0.8 ? 0.04 : 0.08,
-        my = 0.08;
+    // the camera distance that fits every point with a margin (over the cursor's small sway), and
+    // the lens shift that centres them
+    function solveFit(pts, tgt, az0, el0, swA, swE, mx, my) {
+      const asp = W / H;
       const extent = (dist, az, el) => {
         const vp = M.mul(M.persp(FOV, asp, 0.05, 20), M.look(eyeAt(az, el, dist, tgt), tgt, [0, 1, 0]));
         let x0 = 9,
@@ -1346,38 +1346,56 @@ precision mediump float;void main(){}`;
         return { x0, x1, y0, y1 };
       };
       const r = (d) => d * (Math.PI / 180);
-      // the worst case over the cursor's small sway, so nothing slips out of view
       const fits = (dist) =>
         [
-          [AZ - 7, EL - 4],
-          [AZ + 7, EL + 4],
-          [AZ - 7, EL + 4],
-          [AZ + 7, EL - 4],
+          [az0 - swA, el0 - swE],
+          [az0 + swA, el0 + swE],
+          [az0 - swA, el0 + swE],
+          [az0 + swA, el0 - swE],
         ].every(([a, e]) => {
           const q = extent(dist, r(a), r(e));
           return q.x1 - q.x0 <= 2 * (1 - mx) && q.y1 - q.y0 <= 2 * (1 - my);
         });
-      let lo = 0.8,
+      let lo = 0.3,
         hi = 14;
       for (let i = 0; i < 28; i++) {
         const mid = (lo + hi) / 2;
         if (fits(mid)) hi = mid;
         else lo = mid;
       }
-      fit.dist = hi;
-      const q = extent(hi, r(AZ), r(EL));
-      fit.sx = (q.x0 + q.x1) / 2;
-      fit.sy = (q.y0 + q.y1) / 2;
+      const q = extent(hi, r(az0), r(el0));
+      return { dist: hi, sx: (q.x0 + q.x1) / 2, sy: (q.y0 + q.y1) / 2 };
+    }
+    // the close view while typing: the sheet, from just below the printing line to well above it,
+    // seen almost head-on; it follows the paper as the carriage moves
+    const AZC = -9,
+      ELC = 15;
+    let close = { dist: 1, sx: 0, sy: 0, ty: 0, tz: 0 };
+    function fitCamera() {
+      const asp = W / H;
+      Object.assign(fit, solveFit(fitPoints(), [fit.tx, fit.ty, fit.tz], AZ, EL, 7, 4, asp < 0.8 ? 0.04 : 0.08, 0.08));
+      const hi = paperAt(S_P + 0.27);
+      const pts = [];
+      for (const sx of [-1, 1]) {
+        const x = sx * (PAGE.w / 2 + 0.05);
+        // the sheet above the line, the platen, and the back row of keys below it
+        pts.push([x, hi[0], hi[1]], [x, PLATEN.y - 0.06, PLATEN.z + 0.06], [sx * 0.36, ROWS[0].y, ROWS[0].z + 0.03]);
+      }
+      const tgt = [0, PRINT[1] + 0.02, PRINT[2] + 0.06];
+      close = { ...solveFit(pts, tgt, AZC, ELC, 3, 2, asp < 0.8 ? 0.03 : 0.1, 0.06), ty: tgt[1], tz: tgt[2] };
     }
     function camera() {
-      const az = (AZ + look.x * 7) * (Math.PI / 180),
-        el = (EL + look.y * 4) * (Math.PI / 180);
-      const tgt = [fit.tx, fit.ty, fit.tz];
-      cam = eyeAt(az, el, fit.dist, tgt);
+      const z = ease(st.zoom),
+        L = (a, b) => a + (b - a) * z;
+      const az = (L(AZ, AZC) + look.x * L(7, 3)) * (Math.PI / 180),
+        el = (L(EL, ELC) + look.y * L(4, 2)) * (Math.PI / 180);
+      // in close, the camera rides along with the paper
+      const tgt = [L(fit.tx, carX() + PAGE.w * 0.0), L(fit.ty, close.ty), L(fit.tz, close.tz)];
+      const dist = Math.exp(L(Math.log(fit.dist), Math.log(close.dist)));
+      cam = eyeAt(az, el, dist, tgt);
       const P = M.persp(FOV, W / H, 0.05, 20);
-      // lens shift: centre the whole machine in the frame
-      P[8] += fit.sx || 0;
-      P[9] += fit.sy || 0;
+      P[8] += L(fit.sx || 0, close.sx);
+      P[9] += L(fit.sy || 0, close.sy);
       VP = M.mul(P, M.look(cam, tgt, [0, 1, 0]));
     }
     // world → CSS px inside the canvas
@@ -1654,6 +1672,7 @@ precision mediump float;void main(){}`;
       st.car += (st.carT - st.car) * k;
       st.sTop += (st.sTopT - st.sTop) * (1 - Math.exp(-14 * dt));
       st.shake *= Math.exp(-30 * dt);
+      st.zoom += (st.zoomT - st.zoom) * (1 - Math.exp(-3.2 * dt));
       look.x += (look.tx - look.x) * (1 - Math.exp(-4 * dt));
       look.y += (look.ty - look.y) * (1 - Math.exp(-4 * dt));
       flushPage();
@@ -1695,6 +1714,13 @@ precision mediump float;void main(){}`;
       close() {
         running = false;
         cancelAnimationFrame(raf);
+      },
+      // close up on the paper while typing, or the whole machine
+      zoom(on) {
+        st.zoomT = on ? 1 : 0;
+      },
+      get zoomed() {
+        return st.zoomT > 0.5;
       },
       // follow the field
       setText(v) {
@@ -1796,11 +1822,14 @@ precision mediump float;void main(){}`;
         const was = { W, H };
         st.noGround = true;
         st.still = true;
+        const zw = [st.zoom, st.zoomT];
+        st.zoom = st.zoomT = 0;
         resize(w, h);
         render(performance.now(), true);
         const url = cv.toDataURL("image/png");
         st.noGround = false;
         st.still = false;
+        [st.zoom, st.zoomT] = zw;
         resize(was.W, was.H);
         return url;
       },
