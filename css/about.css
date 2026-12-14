@@ -1,0 +1,606 @@
+/* ABOUT: a large printed ticket, after the Playground board and before the footer.
+   Two pieces of paper side by side: the dark ticket and the cream stub, joined by a perforation.
+   Their outlines (rounded corners, the half-round bites where they meet, the perforation holes, the
+   ragged edges once torn) and the printed cream rule inside each are drawn by js/about.js to the
+   real size, so every edge is exact at any width. Here: the paper, the print and the layout.
+   The layout follows the ticket's own width (container queries):
+     wide      photo | text | stub on the right
+     < 760px   upright: photo on top, text, stub along the bottom
+     < 440px   the same, tightened for small phones */
+
+.about {
+  --tk-ink: #151011;
+  --tk-paper: #f2e3c5;
+  --tk-paper2: #e7d4b0;
+  --tk-red: #e2412f;
+  --tk-cream: rgba(242, 227, 197, 0.92);
+  --tk-soft: rgba(242, 227, 197, 0.62);
+  --tk-hair: rgba(242, 227, 197, 0.26);
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(48px, 9vh, 110px);
+  padding: clamp(72px, 12vh, 140px) max(16px, 4vw) clamp(80px, 13vh, 150px);
+  overflow: hidden;
+}
+/* the backdrop: one picture, softly blurred, with the ticket's photo panel as a sharp window onto it.
+   .ab-scene is placed by js/about.js at exactly the size and position the panel shows, so the two
+   line up. When it does not cover the section, its edges fade into .ab-far, a softer, darker copy
+   that fills the rest. */
+.ab-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  mask: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+.ab-bg img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+.ab-far {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 24% 35%;
+  filter: blur(14px) brightness(0.38) saturate(1.05);
+  transform: scale(1.06);
+}
+.about.ab-cover .ab-far {
+  display: none;
+}
+.ab-scene {
+  left: 0;
+  top: 0;
+  filter: blur(5px) brightness(0.74) saturate(1.05);
+  /* only its outer edges melt into the softer picture behind */
+  -webkit-mask:
+    linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask:
+    linear-gradient(to right, transparent, #000 14%, #000 86%, transparent) intersect,
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+}
+/* wide screens: the picture covers the whole section, so nothing to fade */
+.about.ab-cover .ab-scene {
+  filter: blur(6px) brightness(0.68) saturate(1.05);
+  -webkit-mask: none;
+  mask: none;
+}
+/* a gentle vignette so the edges settle into the page */
+.about::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(90% 85% at 50% 50%, transparent 55%, rgba(20, 16, 17, 0.55) 100%);
+  pointer-events: none;
+}
+.ab-head,
+.tk-wrap {
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* the same title, size and spacing as Works and Playground */
+.ab-head {
+  margin-bottom: clamp(28px, 5vh, 52px);
+  text-align: center;
+}
+.ab-head .crumb {
+  color: #ff5a44;
+}
+.ab-head .crumb {
+  margin: 0 0 12px;
+}
+.ab-head h2 {
+  margin: 0;
+  font: 800 var(--t-title) / 0.95 var(--head);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- the ticket ---------- */
+.tk-wrap {
+  container-type: inline-size;
+  perspective: 1800px;
+  /* the shadow follows the drawn outline of both pieces */
+  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.42)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.3));
+}
+.tk {
+  --rx: 0deg;
+  --ry: 0deg;
+  --sx: 50%;
+  --sy: 35%;
+  --stub: clamp(112px, 12.5cqi, 150px);
+  --pad: clamp(22px, 3.3cqi, 46px);
+  position: relative;
+  display: flex;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+}
+.tk-main,
+.tk-stub {
+  position: relative;
+  /* until the script draws the exact outline */
+  border-radius: 16px;
+}
+/* paper grain on both pieces */
+.tk-main::after,
+.tk-stub::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .46 0 0 0 0 .36 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E")
+    0 0 / 220px 220px;
+  mix-blend-mode: soft-light;
+}
+/* the printed rule inside each piece (its path is drawn by the script) */
+.tk-rule {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tk-rule path {
+  fill: none;
+  stroke-width: 1.4;
+}
+/* the pale, fibrous line along a torn edge (the paper's core showing) */
+.tk-rule .tk-fray {
+  stroke: rgba(242, 227, 197, 0.32);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.tk-stub .tk-rule .tk-fray {
+  stroke: rgba(255, 252, 244, 0.9);
+}
+
+/* ---------- the dark ticket ---------- */
+.tk-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
+  color: var(--tk-cream);
+  background:
+    radial-gradient(60% 80% at var(--sx) var(--sy), rgba(255, 232, 196, 0.06), transparent 70%),
+    linear-gradient(150deg, #1d1617 0%, var(--tk-ink) 45%, #0f0b0c 100%);
+}
+.tk-main .tk-rule path {
+  stroke: rgba(242, 227, 197, 0.7);
+}
+.tk-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: #1b1112;
+}
+.tk-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  /* until the script lines it up with the backdrop */
+  object-fit: cover;
+  object-position: 42% 28%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* a clean, printed edge where the photo meets the text: a soft shade and a hairline */
+.tk-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset -18px 0 22px -18px rgba(0, 0, 0, 0.85),
+    inset -1px 0 0 rgba(242, 227, 197, 0.22);
+}
+
+.tk-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--pad) calc(var(--pad) * 1.05) calc(var(--pad) * 0.9);
+}
+/* printed labels, in a typewriter face */
+.tk-meta,
+.tk-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.3cqi, 16px);
+  margin: 0;
+  font: 400 clamp(10px, 1.02cqi, 12px) / 1 "Space Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tk-soft);
+}
+.tk-meta i,
+.tk-row i {
+  flex: 1;
+  height: 1px;
+  background: var(--tk-hair);
+}
+.tk-meta b {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--tk-cream);
+}
+.tk-title {
+  position: relative;
+  align-self: flex-start;
+  margin: clamp(18px, 2.4cqi, 30px) 0 0;
+  padding-right: 0.7em;
+  font: 400 clamp(40px, 6.4cqi, 86px) / 0.92 Anton, "Archivo", sans-serif;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  color: var(--tk-paper);
+}
+.tk-title > span {
+  white-space: nowrap;
+}
+.tk-title em {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: var(--tk-red);
+}
+/* the brush stroke sweeps under "me"; the spark sits at its shoulder */
+.tk-brush {
+  position: absolute;
+  left: -0.28em;
+  bottom: -0.26em;
+  width: calc(100% + 0.5em);
+  height: 0.26em;
+  fill: var(--tk-red);
+}
+.tk-spark {
+  position: absolute;
+  right: 0;
+  top: -0.12em;
+  width: 0.48em;
+  height: 0.48em;
+  fill: none;
+  stroke: var(--tk-paper);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.tk-lede {
+  max-width: 50ch;
+  margin: clamp(20px, 2.6cqi, 32px) 0 0;
+  padding-left: clamp(12px, 1.4cqi, 18px);
+  border-left: 3px solid var(--tk-red);
+  font: 400 clamp(14.5px, 1.5cqi, 18px) / 1.55 var(--body);
+  color: var(--tk-cream);
+  text-wrap: pretty;
+}
+.tk-into {
+  margin-top: clamp(22px, 3cqi, 38px);
+}
+.tk-tag {
+  flex: none;
+  padding: 0.6em 1em 0.55em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #1c0f0c;
+  background: var(--tk-red);
+  clip-path: polygon(0 6%, 100% 0, 98.5% 100%, 1.5% 94%);
+}
+.tk-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: clamp(16px, 2.2cqi, 26px) 0 clamp(20px, 2.6cqi, 32px);
+  padding: 0;
+  list-style: none;
+}
+.tk-list li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: clamp(8px, 1cqi, 12px);
+  padding: 2px clamp(6px, 1cqi, 14px);
+  text-align: center;
+  font: 400 clamp(11px, 1.08cqi, 13px) / 1.35 "Space Mono", ui-monospace, monospace;
+  color: var(--tk-cream);
+}
+.tk-list li + li {
+  border-left: 1px solid var(--tk-hair);
+}
+.tk-list svg {
+  width: clamp(30px, 3.5cqi, 42px);
+  height: clamp(30px, 3.5cqi, 42px);
+  fill: none;
+  stroke: var(--tk-red);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tk-list svg .sp {
+  stroke: var(--tk-paper);
+  stroke-width: 1.8;
+}
+.tk-list li:hover svg {
+  transform: translateY(-3px) rotate(-5deg);
+}
+.tk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: clamp(18px, 2.2cqi, 26px);
+  border-top: 1px solid var(--tk-hair);
+}
+.tk-motto {
+  margin: 0;
+  font: italic 600 clamp(16px, 1.95cqi, 24px) / 1.45 "Zilla Slab", Georgia, serif;
+  color: var(--tk-paper);
+}
+.tk-motto mark {
+  display: inline-block;
+  margin-left: 0.1em;
+  padding: 0 0.45em 0.05em;
+  color: #1c0f0c;
+  background: var(--tk-red);
+  clip-path: polygon(0 9%, 100% 0, 98.5% 100%, 1% 90%);
+}
+.tk-burst {
+  flex: none;
+  width: clamp(24px, 2.8cqi, 34px);
+  height: clamp(24px, 2.8cqi, 34px);
+  fill: none;
+  stroke: var(--tk-paper);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* ---------- the stub ---------- */
+.tk-stub {
+  all: unset;
+  position: relative;
+  flex: none;
+  width: var(--stub);
+  cursor: grab;
+  color: #1b1314;
+  background:
+    radial-gradient(70% 60% at 30% 20%, rgba(255, 248, 232, 0.7), transparent 70%),
+    linear-gradient(165deg, var(--tk-paper), var(--tk-paper2));
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 16px;
+}
+.tk-stub:active {
+  cursor: grabbing;
+}
+.tk-stub:focus-visible {
+  outline: 2px dashed var(--tk-red);
+  outline-offset: 5px;
+}
+.tk-stub .tk-rule path {
+  stroke: rgba(27, 19, 20, 0.55);
+}
+.tk-stub-in {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(12px, 1.6cqi, 20px);
+  padding: clamp(26px, 3cqi, 38px) 12px clamp(24px, 2.8cqi, 34px);
+}
+.tk-stub-t {
+  writing-mode: vertical-rl;
+  font: 400 clamp(26px, 3.5cqi, 44px) / 0.98 Anton, "Archivo", sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tk-stub-t > span {
+  display: block;
+}
+.tk-stub-t em {
+  font-style: normal;
+  color: var(--tk-red);
+}
+.tk-arrow {
+  width: clamp(26px, 3cqi, 36px);
+  height: clamp(26px, 3cqi, 36px);
+  fill: none;
+  stroke: var(--tk-red);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tk-stub:hover .tk-arrow {
+  transform: translateX(5px);
+}
+/* a printed barcode and serial: decoration, not a code that scans */
+.tk-code {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.tk-code i {
+  display: block;
+  width: clamp(56px, 6.4cqi, 76px);
+  height: clamp(30px, 3.4cqi, 40px);
+  background: repeating-linear-gradient(
+    90deg,
+    #1b1314 0 2px,
+    transparent 2px 3.5px,
+    #1b1314 3.5px 4.5px,
+    transparent 4.5px 7px,
+    #1b1314 7px 10px,
+    transparent 10px 11.5px,
+    #1b1314 11.5px 12.5px,
+    transparent 12.5px 15px
+  );
+}
+.tk-code b {
+  font: 700 clamp(8.5px, 0.85cqi, 10px) / 1 "Space Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+/* "tear here", along the perforation, while the cursor is on the ticket */
+.tk-hint {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  right: var(--stub);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 9px 4px 7px;
+  font: 700 10px/1 "Space Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tk-red);
+  background: var(--tk-paper);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transform: translate(50%, -50%) rotate(-90deg);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.tk-hint svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+@media (hover: hover) {
+  .tk:hover .tk-hint {
+    opacity: 1;
+  }
+}
+.tk.torn .tk-hint {
+  display: none;
+}
+
+/* ---------- upright: photo on top, text, the stub along the bottom ---------- */
+@container (max-width: 759px) {
+  .tk {
+    --stub: clamp(96px, 20cqi, 124px);
+    --pad: clamp(22px, 6cqi, 40px);
+    flex-direction: column;
+  }
+  .tk-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tk-photo {
+    aspect-ratio: 16 / 11;
+  }
+  .tk-photo img {
+    object-position: 45% 0%;
+  }
+  .tk-photo::after {
+    box-shadow:
+      inset 0 -18px 22px -18px rgba(0, 0, 0, 0.85),
+      inset 0 -1px 0 rgba(242, 227, 197, 0.22);
+  }
+  .tk-meta,
+  .tk-row {
+    font-size: 10.5px;
+  }
+  .tk-title {
+    font-size: clamp(40px, 11.6cqi, 76px);
+  }
+  .tk-lede {
+    font-size: clamp(15px, 2.6cqi, 18px);
+  }
+  .tk-list li {
+    font-size: clamp(11px, 1.9cqi, 13px);
+  }
+  .tk-list svg {
+    width: clamp(30px, 6cqi, 40px);
+    height: clamp(30px, 6cqi, 40px);
+  }
+  .tk-motto {
+    font-size: clamp(16px, 3cqi, 21px);
+  }
+  .tk-stub {
+    width: auto;
+    height: var(--stub);
+  }
+  .tk-stub-in {
+    grid-template-rows: none;
+    grid-template-columns: 1fr auto auto;
+    padding: 0 var(--pad);
+    gap: clamp(14px, 4cqi, 26px);
+  }
+  .tk-stub-t {
+    writing-mode: horizontal-tb;
+    justify-self: start;
+    font-size: clamp(22px, 5.6cqi, 34px);
+    line-height: 0.95;
+  }
+  .tk-stub-t > span {
+    display: inline;
+  }
+  .tk-arrow {
+    width: 30px;
+    height: 30px;
+  }
+  .tk-code i {
+    width: clamp(52px, 13cqi, 72px);
+    height: clamp(26px, 6.4cqi, 34px);
+  }
+  .tk-hint {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: var(--stub);
+    transform: translate(-50%, 50%);
+    opacity: 1;
+  }
+}
+
+/* ---------- small phones ---------- */
+@container (max-width: 439px) {
+  .tk-meta span:nth-of-type(2) {
+    display: none;
+  }
+  .tk-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 22px;
+  }
+  .tk-list li:nth-child(3) {
+    border-left: 0;
+  }
+  .tk-foot {
+    align-items: flex-end;
+  }
+  .tk-stub-t > span {
+    display: block;
+  }
+  .tk-code b {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk {
+    transform: none;
+  }
+}

@@ -1,0 +1,696 @@
+/* ==========================================================================
+   Say hello: the little typewriter in the footer, and the full one it opens.
+   The note is typed onto a paper behind the machine's picture (the picture has
+   its own paper cut out), torn off on send, and flown up to the logo.
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- the footer element ---------- */
+.foot-right {
+  display: grid;
+  gap: clamp(24px, 4vh, 36px);
+  align-content: start;
+}
+.hello {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+  padding: 12px clamp(14px, 2vw, 20px) 12px 10px;
+  border: 1px solid rgba(246, 217, 166, 0.12);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 0% 50%, rgba(217, 20, 58, 0.12), transparent 60%),
+    rgba(246, 217, 166, 0.035);
+}
+.hello-tw {
+  display: block;
+  width: clamp(78px, 8vw, 96px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s;
+  -webkit-tap-highlight-color: transparent;
+}
+.hello-tw img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.hello-tw:hover,
+.hello:focus-within .hello-tw {
+  transform: translateY(-3px) rotate(-3deg);
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.5));
+}
+.hello-tw:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.hello-body {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.hello-title {
+  margin: 0;
+  font: 700 clamp(20px, 1.9vw, 24px) / 1.1 var(--hand);
+  color: var(--cream);
+}
+.hello-field {
+  position: relative;
+  display: block;
+}
+.hello-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 48px 0 14px;
+  border: 1px solid rgba(246, 217, 166, 0.18);
+  border-radius: 10px;
+  background: rgba(10, 8, 8, 0.45);
+  color: var(--cream);
+  font: 400 14px/1 "Space Mono", ui-monospace, monospace;
+  cursor: text;
+  transition:
+    border-color 0.25s,
+    background 0.25s;
+}
+.hello-field input::placeholder {
+  color: rgba(246, 217, 166, 0.45);
+}
+.hello-field input:hover {
+  border-color: rgba(246, 217, 166, 0.32);
+}
+.hello-field input:focus-visible {
+  outline: none;
+  border-color: var(--crim);
+  background: rgba(10, 8, 8, 0.6);
+}
+.hello-key {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border-radius: 7px;
+  background: #ead6b8;
+  box-shadow: inset 0 -3px 0 rgba(90, 60, 40, 0.35);
+  color: #3a2a22;
+  font: 700 14px/1 "Space Mono", ui-monospace, monospace;
+  pointer-events: none;
+}
+
+/* ---------- the typewriter dialog ---------- */
+.tw {
+  position: fixed;
+  inset: 0;
+  z-index: 19; /* under the nav, so the logo stays in sight for the paper to fly to */
+  display: grid;
+  overscroll-behavior: contain;
+  color: var(--cream);
+}
+.tw[hidden] {
+  display: none;
+}
+.tw-back {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 60% at 50% 62%, rgba(217, 20, 58, 0.16), transparent 70%),
+    rgba(14, 11, 11, 0.86);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.tw.open .tw-back {
+  opacity: 1;
+}
+.tw-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: calc(var(--nav-h, 64px) + clamp(8px, 2vh, 20px)) max(16px, 4vw) clamp(16px, 3vh, 32px);
+  pointer-events: none;
+}
+.tw-in > * {
+  pointer-events: auto;
+}
+.tw-head {
+  text-align: center;
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.4s 0.1s,
+    translate 0.5s 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tw.open .tw-head {
+  opacity: 1;
+  translate: 0 0;
+}
+.tw-kicker {
+  margin: 0 0 4px;
+  font: 400 12px/1 "Space Mono", ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(246, 217, 166, 0.55);
+}
+.tw-title {
+  margin: 0;
+  font: 700 clamp(26px, 3vw, 36px) / 1.05 var(--hand);
+  color: var(--cream);
+}
+
+/* the stage: the picture at its own size (880 x 810), scaled to fit by js/hello.js */
+.tw-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-height: 0;
+}
+.tw-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 880px;
+  height: 810px;
+  transform-origin: 0 0;
+  /* placed by js: translate(...) scale(...) */
+}
+.tw-machine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 880px;
+  height: 810px;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35));
+}
+.tw-stage.strike .tw-machine {
+  translate: 0 2px;
+}
+.tw-stage.strike .tw-paper {
+  translate: 0.6px 2.6px;
+}
+
+/* the paper: drawn flat, then laid on the paper's plane in the picture. Its bottom-left corner sits
+   below the roller, hidden by the machine; it grows upward as the note gets longer */
+.tw-paper {
+  --ph: 286px;
+  --fs: 20px;
+  position: absolute;
+  z-index: 1;
+  left: 295px;
+  top: 287px;
+  width: 300px;
+  height: var(--ph);
+  transform-origin: 0 0;
+  transform: matrix(0.943, 0.41, -0.386, 0.953, 0, 0) translateY(-100%);
+  border-radius: 7px 7px 0 0;
+  background:
+    linear-gradient(to top, rgba(110, 70, 40, 0.3) 0, rgba(110, 70, 40, 0.08) 62px, transparent 110px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.18), transparent 30%, transparent 75%, rgba(120, 80, 40, 0.1)),
+    #f6d5ae;
+  overflow: hidden;
+  transition: height 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.tw-paper::before {
+  /* paper fibres */
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.tw-text {
+  position: absolute;
+  left: 22px;
+  right: 20px;
+  bottom: 80px; /* the typing line sits just above the roller */
+  max-height: calc(var(--ph) - 80px - 18px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.tw-text-in {
+  font: 400 var(--fs) / 1.42 "Space Mono", ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #2a1c16;
+}
+.tw-typed i {
+  position: relative;
+  top: var(--j, 0);
+  font-style: normal;
+  opacity: var(--o, 1);
+  text-shadow: 0 0 0.5px rgba(42, 28, 22, 0.7);
+}
+.tw-typed i.new {
+  animation: tw-strike 0.16s ease-out;
+}
+@keyframes tw-strike {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+    filter: blur(0.6px);
+  }
+}
+.tw-caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.12em;
+  margin-left: 1px;
+  vertical-align: -0.12em;
+  background: #c4143a;
+  animation: tw-blink 1s steps(1) infinite;
+}
+@keyframes tw-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.tw-ph {
+  color: rgba(42, 28, 22, 0.38);
+}
+.tw-paper.has-text .tw-ph {
+  display: none;
+}
+.tw-paper.shake {
+  animation: tw-shake 0.4s;
+}
+@keyframes tw-shake {
+  25% {
+    translate: -6px 0;
+  }
+  50% {
+    translate: 5px 0;
+  }
+  75% {
+    translate: -3px 0;
+  }
+}
+
+/* the real field: invisible, over the stage, so typing (and the phone's keyboard) goes to it */
+.tw-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  resize: none;
+  opacity: 0;
+  font-size: 16px; /* no zoom on focus on phones */
+  color: transparent;
+  background: transparent;
+  caret-color: transparent;
+  cursor: text;
+}
+
+/* the reply address: a slip under the machine */
+.tw-from {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(440px, 100%);
+  margin-top: clamp(6px, 1.4vh, 12px);
+  padding: 0 6px 0 16px;
+  height: 46px;
+  border: 1px solid rgba(246, 217, 166, 0.16);
+  border-radius: 12px;
+  background: rgba(10, 8, 8, 0.5);
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.4s 0.2s,
+    translate 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s;
+}
+.tw.open .tw-from {
+  opacity: 1;
+  translate: 0 0;
+}
+.tw-from:focus-within {
+  border-color: rgba(242, 184, 75, 0.55);
+}
+.tw-from.bad {
+  border-color: var(--crim);
+  animation: tw-shake 0.4s;
+}
+.tw-from-l {
+  flex: none;
+  font: 400 11px/1 "Space Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(246, 217, 166, 0.55);
+}
+.tw-from input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: 400 16px/1 var(--body);
+  outline: none;
+}
+.tw-from input::placeholder {
+  color: rgba(233, 228, 220, 0.38);
+}
+.tw.sent .tw-from {
+  opacity: 0;
+  transition: opacity 0.45s ease 0.12s;
+}
+/* the bot trap: off screen, out of reach */
+.tw-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.tw-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: clamp(10px, 2vh, 18px);
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.4s 0.25s,
+    translate 0.5s 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tw.open .tw-actions {
+  opacity: 1;
+  translate: 0 0;
+}
+.tw-count {
+  font: 400 12px/1 "Space Mono", ui-monospace, monospace;
+  color: rgba(246, 217, 166, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+.tw-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 22px 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--crim);
+  color: #fff4e4;
+  font: 600 16px/1 var(--body);
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgba(217, 20, 58, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    opacity 0.2s;
+}
+.tw-send svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tw-send:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 30px rgba(217, 20, 58, 0.45),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+.tw-send:active {
+  transform: translateY(1px);
+}
+.tw-send:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+.tw-send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tw-hint {
+  margin: 10px 0 0;
+  font: 400 12px/1 var(--body);
+  color: rgba(233, 228, 220, 0.42);
+  opacity: 0;
+  transition: opacity 0.4s 0.35s;
+}
+.tw.open .tw-hint {
+  opacity: 1;
+}
+.tw-hint kbd {
+  padding: 2px 5px;
+  border: 1px solid rgba(246, 217, 166, 0.2);
+  border-radius: 4px;
+  font: inherit;
+}
+@media (hover: none) {
+  .tw-hint {
+    display: none;
+  }
+}
+.tw-close {
+  position: absolute;
+  top: calc(var(--nav-h, 64px) + 12px);
+  right: max(16px, 4vw);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(246, 217, 166, 0.2);
+  border-radius: 50%;
+  background: rgba(20, 16, 16, 0.6);
+  color: var(--cream);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.3s 0.2s,
+    background 0.2s;
+}
+.tw.open .tw-close {
+  opacity: 1;
+}
+.tw-close:hover {
+  background: rgba(217, 20, 58, 0.25);
+}
+.tw-close:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+.tw-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* the 3D machine: a canvas filling the stage space */
+.tw.is-3d .tw-stage {
+  display: none;
+}
+.tw3d {
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: manipulation;
+  cursor: text;
+}
+.tw.is-3d .tw-input {
+  pointer-events: none;
+}
+.tw.sent .tw3d {
+  opacity: 0;
+  transition: opacity 0.45s ease 0.12s;
+}
+.tw-fly-in3 {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.tw-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  transform-origin: 0 0;
+  filter: brightness(0.94) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+}
+.tw-sound {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(246, 217, 166, 0.18);
+  border-radius: 50%;
+  background: rgba(20, 16, 16, 0.5);
+  color: rgba(246, 217, 166, 0.8);
+  cursor: pointer;
+}
+.tw-sound[hidden] {
+  display: none;
+}
+.tw-sound svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tw-sound .off,
+.tw-sound[aria-pressed="false"] .on {
+  display: none;
+}
+.tw-sound[aria-pressed="false"] .off {
+  display: inline;
+}
+.tw-sound:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+/* sending: everything but the flying paper fades away */
+.tw.sent .tw-back,
+.tw.sent .tw-head,
+.tw.sent .tw-actions,
+.tw.sent .tw-hint,
+.tw.sent .tw-close,
+.tw.sent .tw-stage {
+  opacity: 0;
+  transition: opacity 0.45s ease 0.12s;
+}
+
+/* the torn note, in flight to the logo */
+.tw-fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 21; /* above the nav: it lands in the logo */
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tw-fly-in {
+  position: absolute;
+  width: 880px;
+  height: 810px;
+  transform-origin: 0 0;
+}
+.tw-fly .tw-paper {
+  transition: none;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+}
+.tw-fly .tw-caret,
+.tw-fly .tw-ph {
+  display: none;
+}
+
+/* the logo, receiving the note */
+.logo.peek.got-mail {
+  animation: tw-got 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes tw-got {
+  40% {
+    scale: 1.14;
+    rotate: -4deg;
+  }
+}
+
+/* ---------- the toast ---------- */
+.sent-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 12px 20px 12px 12px;
+  border: 1px solid rgba(246, 217, 166, 0.16);
+  border-radius: 14px;
+  background: rgba(28, 23, 23, 0.94);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  color: var(--cream);
+  font: 500 15px/1.3 var(--body);
+  translate: -50% 140%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s;
+}
+.sent-toast.is-on {
+  translate: -50% 0;
+  opacity: 1;
+}
+.sent-toast-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(246, 217, 166, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(242, 184, 75, 0.35);
+}
+.sent-toast-ic svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sent-toast small {
+  display: block;
+  font: 400 13px/1.3 var(--body);
+  color: rgba(233, 228, 220, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-typed i.new {
+    animation: none;
+  }
+  .tw-stage.strike .tw-machine,
+  .tw-stage.strike .tw-paper {
+    translate: none;
+  }
+}

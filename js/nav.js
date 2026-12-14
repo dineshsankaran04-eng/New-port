@@ -26,7 +26,10 @@ $$("[data-go]").forEach((a) =>
   a.addEventListener("click", (e) => {
     e.preventDefault();
     closeMenu();
-    Works.navTo({ top: 0, works: 3, playground: 4 }[a.dataset.go]);
+    const go = a.dataset.go;
+    // About lives on the Playground board, further down: go there and land on it
+    if (go === "about") Works.navTo(4, "about");
+    else Works.navTo({ top: 0, works: 3, playground: 4 }[go]);
   }),
 );
 

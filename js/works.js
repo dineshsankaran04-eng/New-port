@@ -161,7 +161,10 @@ const Works = (() => {
     const R = mob ? 1.42 : 1.45;
     let fw, fh, headH, showTop;
     head.style.top = top0 + "px";
-    intro.style.top = top0 + (mob ? 24 : 8) + "px";
+    // every section title sits at this one height (the Playground's title reads it too)
+    const titleTop = top0 + (mob ? 24 : 8);
+    intro.style.top = titleTop + "px";
+    document.documentElement.style.setProperty("--title-top", titleTop + "px");
     if (mob) {
       head.style.left = "16px";
       head.style.maxWidth = W - 32 + "px";
@@ -561,8 +564,21 @@ const Works = (() => {
     pgEl.firstElementChild.style.transform =
       `translateY(${f((1 - EASE(dIn)) * 28)}px)`;
     navWorks.forEach((a) => a.classList.toggle("on", cur >= 1 && S < 3.6));
-    navPg.forEach((a) => a.classList.toggle("on", cur >= 1 && S >= 3.6));
+    boardNav();
   }
+
+  /* the nav marks Playground or About, depending on how far down the board you are */
+  function boardNav() {
+    // looked up here (not above) because the first draw can run before this part of the file
+    const aboutEl = document.getElementById("about"),
+      navAbout = document.querySelectorAll('a[data-go="about"]');
+    const onBoard = cur >= 1 && ST.S >= 3.6;
+    const atAbout =
+      onBoard && aboutEl && aboutEl.getBoundingClientRect().top < innerHeight * 0.45;
+    navPg.forEach((a) => a.classList.toggle("on", onBoard && !atAbout));
+    navAbout.forEach((a) => a.classList.toggle("on", !!atAbout));
+  }
+  pgScroll?.addEventListener("scroll", boardNav, { passive: true });
 
   /* the Playground board scrolls on its own; past its top, a scroll up carries on into Works */
   const inBoard = (t) => pgScroll && pgScroll.contains(t) && ST.S >= 3.9;
@@ -1069,16 +1085,23 @@ const Works = (() => {
   const NAMES = ["Home", "Works", "Playground"];
   let jumping = false;
   const here = () => (cur < 0.5 ? 0 : ST.S >= 3.6 ? 2 : 1);
-  function navTo(stageTo) {
+  // where on the Playground board a jump lands: its top, or a section further down it (About)
+  let boardAnchor = null;
+  const boardY = () => {
+    const el = boardAnchor && document.getElementById(boardAnchor);
+    return el ? Math.max(0, el.getBoundingClientRect().top - pgScroll.getBoundingClientRect().top + pgScroll.scrollTop - 8) : 0;
+  };
+  function navTo(stageTo, anchor = null) {
     if (jumping) return;
     const want = stageTo === 0 ? 0 : stageTo === 4 ? 2 : 1;
     const now = here();
+    boardAnchor = anchor;
     if (want === now) {
       // already there: just finish the move in place (open the deck to a project, or settle the hero)
       if (want === 1 && !busy() && ST.S < 3) goStage(3);
       if (want === 0 && cur > 0 && !anim) goTo(0, 900);
-      // already on the Playground (e.g. from the footer): glide back to the top of the board
-      if (want === 2) pgScroll.scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" });
+      // already on the board (e.g. from the footer): glide to its top, or down to About
+      if (want === 2) pgScroll.scrollTo({ top: boardY(), behavior: rm ? "auto" : "smooth" });
       return;
     }
     jump(want, now);
@@ -1109,6 +1132,7 @@ const Works = (() => {
       goStage(3);
     } else {
       ST.S = 3.78;
+      pgScroll.scrollTop = boardY();
       draw();
       goStage(4);
     }
